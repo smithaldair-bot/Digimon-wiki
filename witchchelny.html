@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archivo Clasificado - Servidor Witchchelny</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Shared stylesheet & custom witchchelny styles -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Witchchelny page overrides for purple/magic digital aesthetic */
+        :root {
+            --bg-primary: #09060e;
+            --bg-secondary: #140d21;
+            --bg-glass: rgba(20, 13, 33, 0.6);
+            --bg-glass-hover: rgba(28, 18, 46, 0.8);
+            --accent-cyan: #b026ff;
+            --accent-cyan-rgb: 176, 38, 255;
+            --border-cyan: rgba(176, 38, 255, 0.15);
+            --border-cyan-glow: rgba(176, 38, 255, 0.4);
+            --accent-green: #e91e63;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+        }
+
+        .magic-banner {
+            background: linear-gradient(90deg, rgba(176, 38, 255, 0.25) 0%, transparent 100%);
+            border-left: 4px solid var(--accent-cyan);
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            box-shadow: 0 0 15px rgba(176, 38, 255, 0.15);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #ffffff;
+            border: 1px solid var(--accent-cyan);
+            background: rgba(176, 38, 255, 0.05);
+            padding: 10px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-cyan);
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.4);
+            transform: translateX(-3px);
+        }
+
+        .purple-grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(176, 38, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(176, 38, 255, 0.03) 1px, transparent 1px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .rune-terminal {
+            background-color: #050308;
+            border: 1px solid var(--border-cyan);
+            font-family: var(--font-mono);
+            color: var(--accent-cyan);
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .rune-terminal h4 {
+            font-family: var(--font-heading);
+            font-size: 0.8rem;
+            border-bottom: 1px solid rgba(176, 38, 255, 0.2);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .magic-tag {
+            background-color: rgba(176, 38, 255, 0.15) !important;
+            color: #b026ff !important;
+            border: 1px solid #b026ff !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== WITCHCHELNY MAGIC GATE OVERLAY ==================== -->
+    <div id="witch-gate-overlay">
+        <canvas id="witch-canvas"></canvas>
+
+        <!-- Magic Rings -->
+        <div class="witch-ring-container">
+            <div class="witch-ring outer-witch"></div>
+            <div class="witch-ring middle-witch"></div>
+            <div class="witch-ring inner-witch"></div>
+            <div class="witch-core">
+                <i class="fa-solid fa-wand-magic-sparkles witch-core-icon"></i>
+            </div>
+        </div>
+
+        <!-- Rune Terminal -->
+        <div class="witch-terminal">
+            <div class="witch-terminal-header">
+                <span class="terminal-dot red"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+                <span class="witch-terminal-title">WITCHCHELNY_PORTAL.EXE</span>
+            </div>
+            <div class="witch-terminal-body" id="witch-boot-log">
+                <p class="log-line">> ABRIENDO PORTAL DIMENSIONAL A WITCHCHELNY...</p>
+                <p class="log-line">> CALIBRANDO RUNAS MÁGICAS DEL SISTEMA MAGAIA... <span class="text-purple">PROCESANDO</span></p>
+            </div>
+        </div>
+
+        <button id="witch-entry-btn" class="disabled" disabled>
+            <span class="witch-btn-glow"></span>
+            <span class="btn-text"><i class="fa-solid fa-wand-magic-sparkles"></i> ABRIR PORTAL MÁGICO</span>
+        </button>
+    </div>
+
+    <div class="purple-grid-bg"></div>
+    <div class="scanline"></div>
+
+    <div id="witch-main-content" class="hidden">
+    <div class="content-viewport" style="max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
+        
+        <!-- Navigation Back Button -->
+        <div>
+            <a href="index.html" class="back-btn">
+                <i class="fa-solid fa-arrow-left-long"></i> VOLVER AL TERMINAL CENTRAL
+            </a>
+        </div>
+
+        <!-- Header -->
+        <div class="section-title-wrapper" style="border-left-color: #b026ff;">
+            <span class="section-meta" style="color: #b026ff;">DIMENSIONAL LAYER // WITCHCHELNY ARCHIVE</span>
+            <h2 style="font-size: 2.2rem;">EL TERCER SERVIDOR: WITCHCHELNY</h2>
+        </div>
+
+        <div class="magic-banner mt-3">
+            <h3 class="text-cyan"><i class="fa-solid fa-wand-magic-sparkles"></i> CONEXIÓN DIMENSIONAL ESTABLECIDA</h3>
+            <p style="color: #eddcf7;" class="text-sm mt-2">Witchchelny es un Mundo Digital alternativo localizado en un servidor independiente del de Yggdrasill. En este universo, la programación informática se manifiesta en forma de magia y hechicería (*Magaia*).</p>
+        </div>
+
+        <!-- The Story of Witchchelny -->
+        <div class="grid-layout cols-2">
+            <div class="card glass-card">
+                <h3>La Ciencia de la Magia Digital</h3>
+                <p class="text-sm text-secondary mt-2">A diferencia del Mundo Digital tradicional regido por algoritmos lógicos e interfaces tecnológicas visibles, el código de Witchchelny se estructuró a partir de **fórmulas de hechicería**. Los datos se manipulan mediante runas y báculos que actúan como compiladores de código en tiempo real.</p>
+                <p class="text-sm text-secondary mt-2">Este mundo fue asolado por una catástrofe climática de datos que casi destruye su servidor. Fue salvado por el legendario héroe **MedievalDukemon**, quien unificó a los clanes mágicos. Muchos hechiceros de este mundo dominan portales interdimensionales, lo que les ha permitido viajar al servidor de Yggdrasill (como hizo Wizardmon).</p>
+            </div>
+
+            <div class="card glass-card">
+                <h3>Los Cuatro Clanes Elementales</h3>
+                <p class="text-sm text-secondary mt-2">La sociedad digital de Witchchelny está organizada en base a la maestría de los elementos del código, dividida en cuatro grandes clanes:</p>
+                <ul class="god-list mt-2" style="border-color: rgba(176, 38, 255, 0.2);">
+                    <li><strong>Clan Energeia (Fuego):</strong> Especialistas en compilar código de alta temperatura y destrucción.</li>
+                    <li><strong>Clan Clysis (Agua):</strong> Dominan la fluidez de datos y la curación de sectores corruptos.</li>
+                    <li><strong>Clan Faria (Viento):</strong> Controladores de la velocidad de transmisión y tormentas de datos.</li>
+                    <li><strong>Clan Terra (Tierra):</strong> Protectores del almacenamiento sólido y la estabilidad física de la red.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Rune Terminal logs -->
+        <div class="rune-terminal mt-4">
+            <h4><i class="fa-solid fa-scroll"></i> WITCHCHELNY_SYSTEM_PORT.LOG</h4>
+            <p class="text-xs">> DETECTANDO LENGUAJE DE COMPILACIÓN: MAGAIA_v4.2</p>
+            <p class="text-xs">> PORTAL_GATE: OPENING JUNCTION TO SERVER_YGGDRASILL... SUCCESS</p>
+            <p class="text-xs">> REGISTERED TRANSIT: WIZARMON (DATA_ID: WZ-99-WITCH)</p>
+            <p class="text-xs">> CURRENT WORLD STATUS: CLAN ALLIANCE UNIFIED BY MEDIEVAL_DUKEMON</p>
+        </div>
+
+        <div class="section-divider"><span>HABITANTES REGISTRADOS DE WITCHCHELNY</span></div>
+
+        <!-- Witchchelny Digimon List -->
+        <div class="grid-layout cols-2">
+            
+            <!-- Card: MedievalDukemon -->
+            <div class="card hover-glow">
+                <div class="digimon-img-container">
+                    <img src="https://static.wikia.nocookie.net/digimon/images/a/ae/MedievalGallantmon_b.jpg" alt="MedievalDukemon" class="digimon-img-placeholder">
+                </div>
+                <div class="card-header mt-2">
+                    <h3>MedievalDukemon</h3>
+                    <span class="status-pill warning magic-tag" style="margin-top:0; margin-left:auto;">Mega</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-sm"><strong>Atributo:</strong> Virus (Héroe)<br><strong>Tipo:</strong> Guerrero Guerrero Mágico<br><strong>Armamento:</strong> Lanza Dinastía y Escudo del Caos</p>
+                    <p class="text-xs mt-2 text-secondary">El legendario héroe que salvó Witchchelny de la ruina total. Maneja magia de viento de alto nivel. Se dice que en el servidor de Yggdrasill es una versión alternativa de Dukemon (Gallantmon), pero aquí combate vestido con una armadura de placas medievales.</p>
+                </div>
+            </div>
+
+            <!-- Card: Wizardmon -->
+            <div class="card hover-glow">
+                <div class="digimon-img-container">
+                    <img src="https://static.wikia.nocookie.net/digimon/images/0/0b/Wizardmon_b.jpg" alt="Wizardmon" class="digimon-img-placeholder">
+                </div>
+                <div class="card-header mt-2">
+                    <h3>Wizardmon (Wizarmon)</h3>
+                    <span class="status-pill warning magic-tag" style="margin-top:0; margin-left:auto;">Campeón</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Mago<br><strong>Clan de Origen:</strong> Clan Faria (Viento)</p>
+                    <p class="text-xs mt-2 text-secondary">Un hechicero graduado de Witchchelny que domina la magia del viento y del trueno. Viajó a través de un portal al Mundo Digital clásico de Yggdrasill para perfeccionar sus habilidades, donde se convirtió en el leal compañero y protector de Gatomon.</p>
+                </div>
+            </div>
+
+            <!-- Card: Witchmon -->
+            <div class="card hover-glow">
+                <div class="digimon-img-container">
+                    <img src="https://static.wikia.nocookie.net/digimon/images/9/93/Witchmon_b.jpg" alt="Witchmon" class="digimon-img-placeholder">
+                </div>
+                <div class="card-header mt-2">
+                    <h3>Witchmon</h3>
+                    <span class="status-pill warning magic-tag" style="margin-top:0; margin-left:auto;">Campeón</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Maga<br><strong>Clan de Origen:</strong> Clan Clysis (Agua) / Faria (Viento)</p>
+                    <p class="text-xs mt-2 text-secondary">Una hechicera rival de Wizardmon. Vuela sobre su escoba y conjura ataques mágicos de agua y viento. Tiene una personalidad muy orgullosa y compite siempre por ser la maga de mayor rango.</p>
+                </div>
+            </div>
+
+            <!-- Card: Sorcermon -->
+            <div class="card hover-glow">
+                <div class="digimon-img-container">
+                    <img src="https://static.wikia.nocookie.net/digimon/images/2/2e/Sorcermon_b.jpg" alt="Sorcermon" class="digimon-img-placeholder">
+                </div>
+                <div class="card-header mt-2">
+                    <h3>Sorcermon (SorceryMon)</h3>
+                    <span class="status-pill warning magic-tag" style="margin-top:0; margin-left:auto;">Campeón</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong> Mago de Hielo<br><strong>Clan de Origen:</strong> Clan Clysis (Agua)</p>
+                    <p class="text-xs mt-2 text-secondary">Especializado en la magia de congelación. Utiliza su báculo para compilar oraciones de hielo. Actúa como sanador de red limpiando los virus mediante temperaturas bajo cero.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Portal / Jump to other dimensions -->
+        <div class="section-divider"><span>PORTALES DE SALTO DIMENSIONAL</span></div>
+        <div class="grid-layout cols-4" style="margin-top: 20px;">
+            <a href="index.html" class="shortcut-box" style="border-color: rgba(0, 240, 255, 0.3);">
+                <i class="fa-solid fa-server text-cyan" style="color:#00f0ff;"></i>
+                <h4 style="color:#00f0ff;">Servidor Yggdrasill</h4>
+                <p class="text-xs">Volver al Mundo Digital Clásico</p>
+            </a>
+            <a href="homeros.html" class="shortcut-box" style="border-color: rgba(255, 183, 0, 0.3);">
+                <i class="fa-solid fa-circle-nodes text-yellow" style="color:#ffb700;"></i>
+                <h4 style="color:#ffb700;">Servidor Homeros</h4>
+                <p class="text-xs">Viajar al Servidor Ilíada</p>
+            </a>
+            <a href="extinction.html" class="shortcut-box" style="border-color: rgba(255, 56, 96, 0.3);">
+                <i class="fa-solid fa-radiation text-red" style="color:#ff3860;"></i>
+                <h4 style="color:#ff3860;">Registro de la Extinción</h4>
+                <p class="text-xs">Archivo clasificado del Proyecto Arca</p>
+            </a>
+        </div>
+
+        <!-- Fans Footer Disclaimer -->
+        <footer style="margin-top: 50px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.05); text-align: center; font-size: 0.75rem; color: var(--text-muted);">
+            <p><strong>Digital Terminal</strong> es un proyecto web recreativo creado por y para fans de Digimon. No estamos afiliados con Bandai, Toei Animation ni sus creadores asociados. Todos los nombres, marcas registradas e imágenes de personajes mostrados pertenecen a sus respectivos dueños legales y se utilizan aquí con fines de divulgación y entretenimiento.</p>
+        </footer>
+
+    </div>
+    </div><!-- end witch-main-content -->
+
+    <!-- Witchchelny Gate Overlay Styles -->
+    <style>
+        #witch-gate-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, #1a0820 0%, #08020a 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: opacity 1.2s ease-in-out, visibility 1.2s;
+        }
+
+        #witch-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .witch-ring-container {
+            position: relative;
+            width: 450px; height: 450px;
+            perspective: 1000px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            transform: rotateX(40deg);
+        }
+
+        .witch-ring {
+            position: absolute;
+            border-radius: 50%;
+            transition: all 0.8s cubic-bezier(0.6, 0, 0.2, 1);
+        }
+
+        .outer-witch {
+            width: 450px; height: 450px;
+            border: 4px double rgba(176, 38, 255, 0.35);
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.15), inset 0 0 20px rgba(176, 38, 255, 0.1);
+            animation: witch-rotate-cw 25s linear infinite;
+        }
+
+        .middle-witch {
+            width: 320px; height: 320px;
+            border: 3px dashed rgba(200, 80, 255, 0.4);
+            box-shadow: 0 0 25px rgba(200, 80, 255, 0.1), inset 0 0 15px rgba(200, 80, 255, 0.05);
+            animation: witch-rotate-ccw 15s linear infinite;
+        }
+
+        .inner-witch {
+            width: 200px; height: 200px;
+            border: 4px dotted rgba(176, 38, 255, 0.5);
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.15);
+            animation: witch-rotate-cw 8s linear infinite;
+        }
+
+        .witch-core {
+            width: 90px; height: 90px;
+            background: radial-gradient(circle, rgba(176, 38, 255, 0.25) 0%, rgba(10, 4, 16, 0.8) 80%);
+            border: 2px solid #b026ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: witch-pulse-core 2.5s infinite ease-in-out;
+        }
+
+        .witch-core-icon {
+            font-size: 2rem;
+            color: #b026ff;
+            filter: drop-shadow(0 0 8px rgba(176, 38, 255, 0.6));
+        }
+
+        @keyframes witch-rotate-cw {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes witch-rotate-ccw {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @keyframes witch-pulse-core {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(176, 38, 255, 0.5); }
+            50% { transform: scale(1.12); box-shadow: 0 0 40px rgba(176, 38, 255, 0.8); }
+        }
+
+        .witch-terminal {
+            width: 550px;
+            max-width: 90%;
+            height: 200px;
+            background-color: #08020a;
+            border: 1px solid rgba(176, 38, 255, 0.25);
+            border-radius: 6px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 25px rgba(176, 38, 255, 0.1);
+            z-index: 2;
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            font-family: var(--font-mono);
+        }
+
+        .witch-terminal-header {
+            background: rgba(15, 8, 20, 0.9);
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(176, 38, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .witch-terminal-title {
+            margin-left: 8px;
+            font-size: 0.75rem;
+            color: #9b59b6;
+            letter-spacing: 0.5px;
+        }
+
+        .witch-terminal-body {
+            padding: 12px;
+            flex: 1;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            color: #b026ff;
+            text-shadow: 0 0 4px rgba(176, 38, 255, 0.25);
+        }
+
+        #witch-entry-btn {
+            position: relative;
+            margin-top: 25px;
+            padding: 14px 40px;
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 1rem;
+            color: #e0c0f0;
+            background: linear-gradient(135deg, #2a0a40 0%, #4a1a6a 50%, #2a0a40 100%);
+            border: 1.5px solid #b026ff;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 2;
+            box-shadow: 0 0 18px rgba(176, 38, 255, 0.3);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: scale(0.95);
+            opacity: 0.6;
+            letter-spacing: 1px;
+        }
+
+        #witch-entry-btn.disabled {
+            background: #0a0010;
+            color: #5a3a6a;
+            border-color: #2a1a3a;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        #witch-entry-btn:not(.disabled):hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(176, 38, 255, 0.6);
+            background: linear-gradient(135deg, #4a1a6a 0%, #7a2aaa 50%, #4a1a6a 100%);
+        }
+
+        #witch-entry-btn:not(.disabled):active {
+            transform: scale(0.98);
+        }
+
+        .text-purple { color: #b026ff; }
+        .hidden { display: none !important; }
+    </style>
+
+    <!-- Witchchelny Gate Overlay Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const canvas = document.getElementById('witch-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let animationId;
+            let speedMultiplier = 1.0;
+            let particles = [];
+            const maxParticles = 100;
+
+            const witchColors = ['#b026ff', '#8b20cc', '#d060ff', '#9b30ff', '#7a2aaa', '#e0a0ff'];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            for (let i = 0; i < maxParticles; i++) {
+                particles.push({
+                    x: (Math.random() - 0.5) * 2.0,
+                    y: (Math.random() - 0.5) * 2.0,
+                    z: Math.random() * 2.0 + 0.1,
+                    color: witchColors[Math.floor(Math.random() * witchColors.length)],
+                    size: Math.random() * 2.5 + 0.8
+                });
+            }
+
+            function animateWitchTunnel() {
+                ctx.fillStyle = 'rgba(8, 2, 10, 0.18)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.z -= 0.007 * speedMultiplier;
+
+                    if (p.z <= 0) {
+                        p.z = 2.0;
+                        p.x = (Math.random() - 0.5) * 2.0;
+                        p.y = (Math.random() - 0.5) * 2.0;
+                    }
+
+                    const k = 400 / p.z;
+                    const px = p.x * k + centerX;
+                    const py = p.y * k + centerY;
+
+                    const trailK = 400 / (p.z + 0.04 * speedMultiplier);
+                    const prevPx = p.x * trailK + centerX;
+                    const prevPy = p.y * trailK + centerY;
+
+                    if (px >= 0 && px <= canvas.width && py >= 0 && py <= canvas.height) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = p.color;
+                        ctx.lineWidth = p.size * (2.0 - p.z) * 0.7;
+                        ctx.moveTo(prevPx, prevPy);
+                        ctx.lineTo(px, py);
+                        ctx.stroke();
+                    }
+                }
+
+                animationId = requestAnimationFrame(animateWitchTunnel);
+            }
+            animateWitchTunnel();
+
+            // --- BOOT TERMINAL ---
+            const bootLog = document.getElementById('witch-boot-log');
+            const entryBtn = document.getElementById('witch-entry-btn');
+
+            const logs = [
+                { text: "> ABRIENDO PORTAL DIMENSIONAL A WITCHCHELNY...", delay: 400 },
+                { text: "> DECODIFICANDO RUNAS DEL LENGUAJE MAGAIA... COMPLETO.", delay: 800 },
+                { text: "> SINCRONIZANDO CON LOS CUATRO CLANES ELEMENTALES... [OK]", delay: 1300 },
+                { text: "> CLAN ENERUGE (FUEGO) — CONECTADO", delay: 1700 },
+                { text: "> CLAN CLYSIS (AGUA) — CONECTADO", delay: 2100 },
+                { text: "> CLAN FARIA (VIENTO) — CONECTADO", delay: 2500 },
+                { text: "> CLAN TERRA (TIERRA) — CONECTADO", delay: 2900 },
+                { text: "> ESTABILIZANDO ENLACE CON EL NÚCLEO MAGAIA... 100%", delay: 3300 },
+                { text: "> SISTEMA LISTO PARA ACCESO AL MUNDO MÁGICO.", delay: 3600 },
+                { text: "> PRESIONE EL BOTÓN PARA ABRIR EL PORTAL HACIA WITCHCHELNY...", delay: 4000, color: 'text-yellow' }
+            ];
+
+            logs.forEach((log) => {
+                setTimeout(() => {
+                    const p = document.createElement('p');
+                    p.className = `log-line ${log.color || ''}`;
+                    p.innerHTML = log.text;
+                    bootLog.appendChild(p);
+                    bootLog.scrollTop = bootLog.scrollHeight;
+
+                    if (log.delay === 4000) {
+                        entryBtn.classList.remove('disabled');
+                        entryBtn.disabled = false;
+                    }
+                }, log.delay);
+            });
+
+            // --- TRANSITION ---
+            entryBtn.addEventListener('click', () => {
+                speedMultiplier = 15.0;
+                entryBtn.innerHTML = '<span class="btn-text"><i class="fa-solid fa-spinner fa-spin"></i> ABRIENDO PORTAL...</span>';
+                entryBtn.classList.add('disabled');
+                entryBtn.disabled = true;
+
+                const rings = document.querySelectorAll('.witch-ring');
+                rings.forEach(ring => {
+                    ring.style.transform = 'scale(5) rotate(180deg)';
+                    ring.style.opacity = '0';
+                });
+
+                const p = document.createElement('p');
+                p.className = 'log-line text-red';
+                p.innerHTML = '> PORTAL MÁGICO ABIERTO — BIENVENIDO A WITCHCHELNY';
+                bootLog.appendChild(p);
+                bootLog.scrollTop = bootLog.scrollHeight;
+
+                setTimeout(() => {
+                    const overlay = document.getElementById('witch-gate-overlay');
+                    const mainContent = document.getElementById('witch-main-content');
+
+                    overlay.style.background = '#1a0820';
+                    overlay.style.opacity = '0';
+
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        mainContent.classList.remove('hidden');
+                        cancelAnimationFrame(animationId);
+                    }, 800);
+
+                }, 1500);
+            });
+
+        });
+    </script>
+
+</body>
+</html>

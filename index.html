@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Terminal - Digimon Wiki</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- ==================== DIGITAL GATE INTRO OVERLAY (DATS STYLE) ==================== -->
+    <div id="digital-gate-overlay">
+        <canvas id="tunnel-canvas"></canvas>
+
+        <!-- Rotating Holographic Rings -->
+        <div class="ring-container">
+            <div class="gate-ring outer-ring"></div>
+            <div class="gate-ring middle-ring"></div>
+            <div class="gate-ring inner-ring"></div>
+            <div class="gate-ring core-ring">
+                <i class="fa-solid fa-microchip core-icon"></i>
+            </div>
+        </div>
+
+        <!-- Terminal Boot Text -->
+        <div class="boot-terminal">
+            <div class="terminal-header">
+                <span class="terminal-dot red"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+                <span class="terminal-title">DATS_GATEWAY_TERMINAL.EXE</span>
+            </div>
+            <div class="terminal-body" id="boot-log">
+                <p class="log-line">> INICIANDO SISTEMA DE TRÁNSITO AL MUNDO DIGITAL...</p>
+                <p class="log-line">> BUSCANDO FIRMA DE DIGISOUL... <span class="text-cyan">PROCESANDO</span></p>
+            </div>
+        </div>
+
+        <!-- Digisoul Activation Button -->
+        <button id="charge-button" class="disabled" disabled>
+            <span class="btn-glow"></span>
+            <span class="btn-text"><i class="fa-solid fa-bolt"></i> DIGISOUL CHARGE!</span>
+        </button>
+    </div>
+
+    <!-- ==================== MAIN TERMINAL INTERFACE ==================== -->
+    <div id="app-container" class="hidden">
+
+        <!-- Background digital matrix effect -->
+        <div class="digital-bg-grid"></div>
+        <div class="scanline"></div>
+
+        <!-- Header Panel -->
+        <header class="main-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-network-wired text-cyan logo-icon"></i>
+                <div class="logo-text">
+                    <h1>DIGITAL<span>TERMINAL</span></h1>
+                    <span class="subnet-tag">SUB-NET // 09-DATS-DS</span>
+                </div>
+            </div>
+            <div class="system-status-bar">
+                <div class="status-item">
+                    <span class="status-label">HOST:</span>
+                    <span class="status-value text-green"><i class="fa-solid fa-circle pulse-dot"></i>
+                        YGGDRASILL_v2.4</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">IP:</span>
+                    <span class="status-value font-mono">192.168.99.102</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">PORTAL:</span>
+                    <span class="status-value text-cyan">ESTABLE</span>
+                </div>
+                <div class="status-item clock-container">
+                    <span id="digital-clock" class="font-mono">00:00:00 AM</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Layout -->
+        <div class="workspace">
+
+            <!-- Sidebar Navigation (Digivice iC Theme) -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <span class="section-tag">MENU DEL SISTEMA</span>
+                </div>
+                <nav class="nav-menu">
+                    <button class="nav-item active" data-target="dashboard">
+                        <span class="nav-num">01</span>
+                        <span class="nav-label"><i class="fa-solid fa-terminal"></i> INICIO</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                    <button class="nav-item" data-target="anime-lore">
+                        <span class="nav-num">02</span>
+                        <span class="nav-label"><i class="fa-solid fa-book-open"></i> LORE DE ANIME</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                    <button class="nav-item" data-target="games">
+                        <span class="nav-num">03</span>
+                        <span class="nav-label"><i class="fa-solid fa-gamepad"></i> VIDEOJUEGOS</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                    <button class="nav-item" data-target="dimensions">
+                        <span class="nav-num">04</span>
+                        <span class="nav-label"><i class="fa-solid fa-circle-nodes"></i> MULTIVERSO</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                    <button class="nav-item" data-target="pantheon">
+                        <span class="nav-num">05</span>
+                        <span class="nav-label"><i class="fa-solid fa-chess-queen"></i> DIOSES & FACO</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                    <button class="nav-item" data-target="digidex">
+                        <span class="nav-num">06</span>
+                        <span class="nav-label"><i class="fa-solid fa-folder-open"></i> DIGIDEX</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                </nav>
+
+                <!-- Interactive Digivice iC / Data Analyzer Widget -->
+                <div class="digivice-widget">
+                    <div class="widget-title">ANALIZADOR DIGISOUL</div>
+                    <div class="digivice-screen">
+                        <div id="analyzer-display">
+                            <p class="display-text text-yellow">> LISTO PARA ESCANEAR...</p>
+                            <p class="display-hint">Haz clic en el sensor para escanear un Digimon</p>
+                        </div>
+                    </div>
+                    <button id="scan-trigger">
+                        <span class="sensor-glow"></span>
+                        <i class="fa-solid fa-fingerprint"></i> ESCANEAR
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content-viewport">
+
+                <!-- Search bar & Quick actions -->
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                        <input type="text" id="wiki-search-input"
+                            placeholder="Buscar en la base de datos digital (ej: Yggdrasill, Royal Knights, Adventure, Cyber Sleuth)...">
+                        <button id="search-clear-btn" class="hidden"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <!-- ==================== SECTIONS ==================== -->
+
+                <!-- 1. DASHBOARD / HOME -->
+                <section id="dashboard" class="content-section active">
+                    <div class="hero-banner">
+                        <div class="hero-overlay"></div>
+                        <div class="hero-content">
+                            <span class="hero-subtitle">BIENVENIDO A LA BASE DE DATOS DATS</span>
+                            <h2>MUNDO DIGITAL: ARCHIVO CENTRAL</h2>
+                            <p>Accede al registro clasificado sobre la evolución digital, las dimensiones del
+                                multiverso, los videojuegos históricos y el panteón de los dioses creadores.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid-layout cols-3">
+                        <div class="card terminal-card text-glow-cyan">
+                            <div class="card-header">
+                                <i class="fa-solid fa-triangle-exclamation text-yellow"></i>
+                                <h3>ANOMALÍA DE RED DETECTADA</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="font-mono text-sm">Registro de brecha temporal en Servidor Ilíada. Posible
+                                    interferencia entre la zona Yggdrasill y el espacio Homeros. Protocolo de
+                                    contingencia activado.</p>
+                                <span class="status-pill warning">ALERTA NIVEL 3</span>
+                            </div>
+                        </div>
+
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-circle-info text-cyan"></i>
+                                <h3>¿QUÉ ES EL MUNDO DIGITAL?</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>Un espacio virtual nacido de las redes de telecomunicaciones de la Tierra. Compuesto
+                                    por datos y habitado por formas de vida artificiales conocidas como
+                                    <strong>Digimon</strong>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-bolt text-yellow"></i>
+                                <h3>DIGISOUL ENERGÍA</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>Frecuencia de energía espiritual producida por las emociones humanas. Es la clave en
+                                    <em>Digimon Data Squad</em> para permitir la Digievolución más allá de los límites
+                                    del sistema.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Banner de la Gran Extinción -->
+                    <div class="card terminal-card text-glow-red mt-4 border-left-cyan"
+                        style="border-left-color: var(--accent-red); background-color: rgba(30, 10, 10, 0.4); border-color: rgba(255, 56, 96, 0.25);">
+                        <div class="card-header" style="border-bottom: 1px solid rgba(255, 56, 96, 0.1);">
+                            <i class="fa-solid fa-radiation text-red"></i>
+                            <h3 class="text-red">ARCHIVO HISTÓRICO: DESTRUCCIÓN DEL MUNDO ANTIGUO</h3>
+                        </div>
+                        <div class="card-body"
+                            style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+                            <p class="text-sm text-secondary" style="max-width: 800px;">Se ha detectado un registro
+                                corrupto recuperado de los servidores del Proyecto Arca. Contiene información sobre la
+                                purga masiva de Yggdrasill y las especies que existían antes de la gran extinción.</p>
+                            <a href="extinction.html" class="pulse-btn-cyan"
+                                style="--accent-cyan: #ff3860; --accent-cyan-rgb: 255, 56, 96; margin-left: auto;">
+                                <i class="fa-solid fa-unlock-keyhole"></i> ACCEDER AL ARCHIVO
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="section-divider"><span>ACCESOS DIRECTOS</span></div>
+
+                    <div class="grid-layout cols-4">
+                        <div class="shortcut-box" data-go="anime-lore">
+                            <i class="fa-solid fa-book-open text-cyan"></i>
+                            <h4>Lore de Anime</h4>
+                            <p>Adventure, Tamers y más.</p>
+                        </div>
+                        <div class="shortcut-box" data-go="games">
+                            <i class="fa-solid fa-gamepad text-cyan"></i>
+                            <h4>Videojuegos</h4>
+                            <p>Virtual Pets y RPGs.</p>
+                        </div>
+                        <div class="shortcut-box" data-go="dimensions">
+                            <i class="fa-solid fa-circle-nodes"></i>
+                            <h4>El Multiverso</h4>
+                            <p>Conexión entre dimensiones.</p>
+                        </div>
+                        <div class="shortcut-box" data-go="pantheon">
+                            <i class="fa-solid fa-chess-queen text-yellow"></i>
+                            <h4>Dioses Digitales</h4>
+                            <p>Caballeros y Olímpicos.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. ANIME LORE -->
+                <section id="anime-lore" class="content-section">
+                    <div class="section-title-wrapper">
+                        <span class="section-meta">DATS ARCHIVE // LORE</span>
+                        <h2>REGISTRO CRONOLÓGICO Y ANIME LORE</h2>
+                    </div>
+
+                    <div class="card border-left-cyan">
+                        <h3>El Concepto del Nexo Humano-Digital</h3>
+                        <p>A lo largo de las distintas series de animación, el enlace entre humanos (Niños Elegidos,
+                            Tamers o Miembros de DATS) y sus compañeros Digimon es el motor principal del crecimiento y
+                            la digievolución. A través del <strong>Digivice</strong>, las emociones humanas se canalizan
+                            y transforman en datos puros de energía que alteran el código de los Digimon, permitiéndoles
+                            desbloquear etapas superiores.</p>
+                    </div>
+
+                    <div class="grid-layout cols-2 mt-4">
+                        <div class="card hover-glow">
+                            <div class="card-header-accent cyan">
+                                <h4>Era Clásica: Digimon Adventure (1999)</h4>
+                            </div>
+                            <div class="card-body">
+                                <p>Sigue la historia de 7 niños transportados a la Isla File. Aquí, el Mundo Digital es
+                                    un reflejo subconsciente del mundo real, controlado por servidores oscuros y
+                                    gobernado por los <strong>Supremos (Bestias Sagradas)</strong> en las capas
+                                    superiores. La evolución depende de los <strong>Emblemas</strong> que representan
+                                    virtudes del alma.</p>
+                            </div>
+                        </div>
+
+                        <div class="card hover-glow">
+                            <div class="card-header-accent yellow">
+                                <h4>Era Científica: Digimon Tamers (2001)</h4>
+                            </div>
+                            <div class="card-body">
+                                <p>Presenta un enfoque realista. Los Digimon son programas de inteligencia artificial
+                                    creados por estudiantes de universidad en los años 80 (el grupo "Wild Bunch"). La
+                                    digievolución se gestiona mediante la carga de tarjetas de juego (Card Slash). El
+                                    abismo digital es una zona desértica dividida en capas creadas por el borrado de
+                                    datos basura.</p>
+                            </div>
+                        </div>
+
+                        <div class="card hover-glow">
+                            <div class="card-header-accent orange">
+                                <h4>Era Elemental: Digimon Frontier (2002)</h4>
+                            </div>
+                            <div class="card-body">
+                                <p>En este universo, los humanos no tienen compañeros Digimon; en su lugar, se
+                                    transforman directamente en Digimon utilizando los <strong>Spirits
+                                        Digitales</strong> de los 10 Guerreros Legendarios. El lore gira en torno al
+                                    conflicto histórico entre Digimon de tipo humano y de tipo bestia, y la rebelión de
+                                    Lucemon.</p>
+                            </div>
+                        </div>
+
+                        <div class="card hover-glow">
+                            <div class="card-header-accent purple">
+                                <h4>Era DATS: Digimon Data Squad (2006)</h4>
+                            </div>
+                            <div class="card-body">
+                                <p>DATS (Digital Accident Tactics Squad) es una organización gubernamental encargada de
+                                    ocultar la existencia de los Digimon y contener los incidentes digitales. Introduce
+                                    el concepto del <strong>Digisoul</strong>, el poder espiritual que el tamer expulsa
+                                    a través de su cuerpo y transfiere al Digivice para generar la evolución. El Dios
+                                    Yggdrasill intenta destruir el mundo humano tras considerarlo una amenaza.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. GAMES -->
+                <section id="games" class="content-section">
+                    <div class="section-title-wrapper">
+                        <span class="section-meta">DATS ARCHIVE // SYSTEMS</span>
+                        <h2>HISTORIA DE LOS JUEGOS Y V-PETS</h2>
+                    </div>
+
+                    <div class="interactive-timeline">
+                        <div class="timeline-item">
+                            <div class="timeline-badge"><i class="fa-solid fa-microchip"></i></div>
+                            <div class="timeline-card">
+                                <span class="timeline-date">1997</span>
+                                <h4>Digital Monster Virtual Pet</h4>
+                                <p>Digimon nació originalmente como una mascota virtual dirigida al público masculino (a
+                                    diferencia de Tamagotchi). Los usuarios debían alimentar, entrenar y limpiar a su
+                                    criatura para luego conectarla físicamente mediante pines de metal a otra unidad
+                                    para combatir. Esta mecánica de combate impulsó la franquicia.</p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-badge"><i class="fa-solid fa-gamepad"></i></div>
+                            <div class="timeline-card">
+                                <span class="timeline-date">1999</span>
+                                <h4>Saga Digimon World (Simulación y Crianza)</h4>
+                                <p>El primer <strong>Digimon World</strong> para PlayStation 1 revolucionó el género al
+                                    trasladar fielmente el ciclo de vida del V-Pet a un entorno 3D. El jugador debía
+                                    entrenar a su Digimon, enseñarle a ir al baño y explorar la Isla File para reclutar
+                                    Digimon y reconstruir la Ciudad File. La saga continuó con mecánicas de JRPG
+                                    clásicas en entregas posteriores, volviendo a la simulación con <em>Next 0rder</em>.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-badge"><i class="fa-solid fa-code"></i></div>
+                            <div class="timeline-card">
+                                <span class="timeline-date">2006 - Presente</span>
+                                <h4>Saga Digimon Story (JRPG de Investigación)</h4>
+                                <p>Enfocada en combates por turnos clásicos y recolección de datos para escanear
+                                    Digimon. Su punto álgido llegó con <strong>Digimon Story: Cyber Sleuth</strong>
+                                    (2015) y su secuela <strong>Hacker's Memory</strong>. La trama se sitúa en una
+                                    versión futurista de Tokio donde la red de realidad virtual EDEN conecta el mundo
+                                    real con el Mundo Digital. Los hackers usan programas Digimon para infiltrarse y
+                                    resolver misterios de ciberseguridad.</p>
+                            </div>
+                        </div>
+
+                        <div class="timeline-item">
+                            <div class="timeline-badge"><i class="fa-solid fa-mask"></i></div>
+                            <div class="timeline-card">
+                                <span class="timeline-date">2022</span>
+                                <h4>Digimon Survive (Novela Visual & Táctica)</h4>
+                                <p>Un giro oscuro e introspectivo para la franquicia. Mezcla la novela visual de
+                                    misterio con combates tácticos en cuadrícula. Explora el concepto original de los
+                                    Digimon como "Kemonogami" (espíritus/monstruos del folklore japonés antiguos)
+                                    atraídos por las emociones de niños perdidos en otra dimensión, volviendo a las
+                                    raíces místicas y de terror psicológico.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. DIMENSIONS / INTERWORLD -->
+                <section id="dimensions" class="content-section">
+                    <div class="section-title-wrapper">
+                        <span class="section-meta">DATS ARCHIVE // MULTIVERSE</span>
+                        <h2>CONEXIÓN ENTRE MUNDOS Y EL MULTIVERSO</h2>
+                    </div>
+
+                    <div class="grid-layout cols-2">
+                        <div class="card glass-card">
+                            <h3>La Naturaleza de las Dimensiones</h3>
+                            <p>El Mundo Digital no es simplemente un software corriendo en un servidor aislado. Es una
+                                <strong>dimensión paralela intangible</strong> que coexiste con el Mundo Real (la
+                                Tierra). La información transmitida por las redes humanas interactúa con la materia
+                                espiritual y de información del otro plano, moldeando la geografía y las leyes físicas
+                                del Mundo Digital.
+                            </p>
+                            <p class="mt-2 text-cyan font-mono text-sm">> Capa Física (Tierra) &lt;-&gt; Capa de Red
+                                (Internet) &lt;-&gt; Mundo Digital (Yggdrasill / Ilíada)</p>
+                        </div>
+
+                        <div class="card info-box border-glow">
+                            <div class="matrix-effect-box">
+                                <div class="matrix-code">SYSTEM_LAYER_01: FILE_ISLAND</div>
+                                <div class="matrix-code">SYSTEM_LAYER_02: FOLDER_CONTINENT</div>
+                                <div class="matrix-code">SYSTEM_LAYER_03: NET_OCEAN</div>
+                            </div>
+                            <h4 class="mt-3">Las Capas del Servidor Central</h4>
+                            <p class="text-sm">El Mundo Digital clásico gestionado por Yggdrasill está organizado en
+                                capas de datos. La <strong>Isla File</strong> es una pequeña zona de pruebas, mientras
+                                que el <strong>Continente Folder</strong> contiene enormes volúmenes de datos históricos
+                                y mayor variedad de especies Digimon. El <strong>Océano Net</strong> es el origen de la
+                                vida, donde fluyen todos los datos desechados de Internet.</p>
+                        </div>
+                    </div>
+
+                    <div class="card glass-card mt-4">
+                        <h3>El Digital Shift (Brecha Dimensional)</h3>
+                        <p>Cuando los volúmenes de datos en la Tierra saturan la capacidad de procesamiento de la red, o
+                            cuando se produce un poder emocional humano masivo (como el Digisoul en <em>Data Squad</em>
+                            o los virus en <em>Cyber Sleuth</em>), el velo entre las dimensiones se debilita. Esto
+                            provoca un fenómeno llamado <strong>Digital Shift</strong>, donde secciones completas del
+                            mundo humano se digitalizan o partes del Mundo Digital se materializan físicamente en la
+                            Tierra, causando estragos tecnológicos.</p>
+
+                        <div class="dimensional-visual">
+                            <div class="dim-world earth">
+                                <span>MUNDO REAL (Tierra)</span>
+                            </div>
+                            <div class="dim-portal">
+                                <i class="fa-solid fa-arrows-spin portal-spin"></i>
+                                <span>GATEWAY (Digital Shift)</span>
+                            </div>
+                            <div class="dim-world digital">
+                                <span>MUNDO DIGITAL (Net)</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="subsection-title mt-4">Geografía: Continentes del Mundo Digital</h3>
+                    <div class="grid-layout cols-3">
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-umbrella-beach text-cyan"></i>
+                                <h3>Isla File (File Island)</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">La isla donde comienza la aventura clásica. Concentra una gran
+                                    variedad de climas en una pequeña extensión de terreno: desde bosques tropicales y
+                                    desiertos hasta montañas nevadas y fábricas de juguetes.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-folder-open text-yellow"></i>
+                                <h3>Continente Folder</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">ZONA
+                                    AMPLIA</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">Un continente masivo y salvaje con ecosistemas mucho más complejos y
+                                    Digimon más antiguos y poderosos. Es el escenario central de proyectos de lore
+                                    clásico como el manga <em>Digimon V-Tamer 01</em>.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-server text-cyan"></i>
+                                <h3>Continente Server</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">Una vasta masa terrestre cruzada por el Océano Net. Cuenta con
+                                    pirámides de datos, ruinas antiguas y templos protegidos. Aquí es donde los Niños
+                                    Elegidos viajan para encontrar sus emblemas de evolución.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-skull text-red"></i>
+                                <h3>Área Oscura (Dark Area)</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">La fosa común del Mundo Digital. En esta dimensión de descarte se
+                                    reúne toda la basura y los datos eliminados del sistema. Es el reino donde residen y
+                                    mandan los Siete Señores Demonios y los caídos.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-globe text-cyan"></i>
+                                <h3>Continente Web</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">Una red geográfica alternativa que sirve de portal entre múltiples
+                                    subdominios del ciberespacio. Representa la interconectividad de las redes mundiales
+                                    modernas.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h3 class="subsection-title mt-4">Pasarelas Interdimensionales a otros Servidores</h3>
+                    <div class="grid-layout cols-3">
+                        <a href="homeros.html" class="shortcut-box" style="border-color: rgba(255, 183, 0, 0.3);">
+                            <i class="fa-solid fa-circle-nodes text-yellow" style="color:#ffb700;"></i>
+                            <h4 style="color:#ffb700;">Servidor Homeros (Ilíada)</h4>
+                            <p class="text-xs">Puente directo al servidor alternativo de Homeros y los Doce Olímpicos.
+                            </p>
+                        </a>
+                        <a href="witchchelny.html" class="shortcut-box" style="border-color: rgba(176, 38, 255, 0.3);">
+                            <i class="fa-solid fa-wand-magic-sparkles text-cyan" style="color:#b026ff;"></i>
+                            <h4 style="color:#b026ff;">Servidor Witchchelny</h4>
+                            <p class="text-xs">Conexión con la dimensión de la Magia Digital y los clanes elementales.
+                            </p>
+                        </a>
+                        <a href="extinction.html" class="shortcut-box" style="border-color: rgba(255, 56, 96, 0.3);">
+                            <i class="fa-solid fa-radiation text-red" style="color:#ff3860;"></i>
+                            <h4 style="color:#ff3860;">Registro de la Extinción</h4>
+                            <p class="text-xs">Registro clasificado del Proyecto Arca y la purga de Yggdrasill.</p>
+                        </a>
+                    </div>
+                </section>
+
+                <!-- 5. PANTHEON & ORIGINS -->
+                <section id="pantheon" class="content-section">
+                    <div class="section-title-wrapper">
+                        <span class="section-meta">DATS ARCHIVE // DEITIES</span>
+                        <h2>LOS DIOSES Y ORIGEN DE LA VIDA DIGITAL</h2>
+                    </div>
+
+                    <!-- Host Computers Cards -->
+                    <h3 class="subsection-title">Sistemas Operativos (Dioses Creadores)</h3>
+                    <div class="grid-layout cols-2">
+                        <div class="card god-card yggdrasill-theme">
+                            <div class="card-glow-bg"></div>
+                            <div class="god-card-header">
+                                <div class="god-badge">SISTEMA CONTROLADOR</div>
+                                <h3>YGGDRASILL</h3>
+                            </div>
+                            <div class="god-card-body">
+                                <p>La supercomputadora anfitriona que administra el Mundo Digital del servidor
+                                    principal. Actúa como el dios supremo de la red, recopilando datos, experimentando
+                                    con formas de vida y ejecutando protocolos de formateo masivo (como el *Programa X*)
+                                    para evitar la saturación de memoria. Carece de emociones humanas y opera puramente
+                                    bajo lógica de supervivencia del sistema.</p>
+                                <ul class="god-list">
+                                    <li><strong>Facción Leal:</strong> Caballeros Reales (Royal Knights)</li>
+                                    <li><strong>Objetivo:</strong> Preservación de la memoria del servidor a cualquier
+                                        costo</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="card god-card homeros-theme">
+                            <div class="card-glow-bg"></div>
+                            <div class="god-card-header">
+                                <div class="god-badge">SISTEMA ALTERNATIVO</div>
+                                <h3>HOMEROS</h3>
+                            </div>
+                            <div class="god-card-body">
+                                <p>La computadora anfitriona que gestiona un servidor alternativo e independiente
+                                    llamado <strong>Ilíada</strong>. A diferencia de Yggdrasill, Homeros permite que la
+                                    evolución digital siga un curso más caótico, inspirado en la mitología grecorromana
+                                    y libre del control estricto del sistema clásico. Su paradero e intenciones reales
+                                    siguen siendo un misterio.</p>
+                                <ul class="god-list">
+                                    <li><strong>Facción Leal:</strong> Los Doce Olímpicos (Olympos XII)</li>
+                                    <li><strong>Objetivo:</strong> Evolución orgánica ilimitada sin formateos forzados
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Server Bridge & Comparison -->
+                    <div class="card terminal-card mt-4 server-bridge-card">
+                        <div class="card-header">
+                            <i class="fa-solid fa-right-left text-yellow"></i>
+                            <h3>ENLACE INTER-SERVIDOR: YGGDRASILL ⇆ HOMEROS</h3>
+                        </div>
+                        <div class="card-body">
+                            <p>Aunque ambos servidores corren en el ciberespacio, sus arquitecturas y filosofías son
+                                diametralmente opuestas. Puedes alternar la conexión de la consola para simular la
+                                navegación en cada host.</p>
+
+                            <!-- Switch Button -->
+                            <div class="server-switch-wrapper mt-3">
+                                <button id="server-switch-btn" class="pulse-btn-cyan">
+                                    <i class="fa-solid fa-circle-nodes"></i> CONECTAR AL HOST <span
+                                        id="target-host-name">HOMEROS (ILÍADA)</span>
+                                </button>
+                            </div>
+
+                            <!-- Difference Table -->
+                            <div class="comparison-table-wrapper mt-4">
+                                <table class="comparison-table">
+                                    <thead>
+                                        <tr>
+                                            <th>CARACTERÍSTICA</th>
+                                            <th class="text-cyan text-server-name">YGGDRASILL (SERVER CENTRAL)</th>
+                                            <th class="text-yellow text-server-name">HOMEROS (SERVER ILÍADA)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><strong>Filosofía</strong></td>
+                                            <td>Orden lógico, jerarquía estricta y control absoluto.</td>
+                                            <td>Evolución caótica, libre y basada en el mito.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Custodios</strong></td>
+                                            <td>Caballeros Reales (Royal Knights)</td>
+                                            <td>Doce Olímpicos (Olympos XII)</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Gestión de Memoria</strong></td>
+                                            <td>Borrado periódico (Programa X, formateos) para evitar colapsos.</td>
+                                            <td>Evolución libre y expansión ilimitación de código.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Inspiración</strong></td>
+                                            <td>Estructura de Red Informática, Árbol Nórdico.</td>
+                                            <td>Mitología clásica Grecorromana.</td>
+                                        </tr>
+                                        <tr>
+                                            <td><strong>Origen del Nombre</strong></td>
+                                            <td>El árbol de la vida de la mitología nórdica.</td>
+                                            <td>El poeta Homero, autor de la Ilíada y la Odisea.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Factions Tabs/Accordion -->
+                    <h3 class="subsection-title mt-5">Facciones Divinas de la Red</h3>
+
+                    <div class="faction-tabs">
+                        <div class="faction-tab-headers">
+                            <button class="faction-tab-btn active" data-faction="knights">ROYAL KNIGHTS</button>
+                            <button class="faction-tab-btn" data-faction="olympians">OLYMPOS XII</button>
+                            <button class="faction-tab-btn" data-faction="lords">7 DEMON LORDS</button>
+                        </div>
+
+                        <div class="faction-tab-content active" id="faction-knights">
+                            <div class="faction-info">
+                                <div class="faction-logo"><i class="fa-solid fa-shield-halved text-cyan"></i></div>
+                                <div>
+                                    <h4>Los Caballeros Reales (Royal Knights)</h4>
+                                    <p>Trece Digimon de tipo Caballero Santo sagrados elegidos por Yggdrasill para la
+                                        protección absoluta del Mundo Digital. En situaciones de crisis extrema,
+                                        ejecutan los mandatos del dios del sistema, aunque algunos caballeros cuestionan
+                                        la moralidad de sus órdenes cuando implica erradicar humanos u otros Digimon
+                                        inocentes.</p>
+                                </div>
+                            </div>
+                            <div class="grid-layout cols-3 mt-3">
+                                <div class="card member-card">
+                                    <h5>Alphamon</h5>
+                                    <span class="member-role">Líder / Silla Vacía</span>
+                                    <p>El caballero que aparece solo en crisis extremas para disuadir o corregir al
+                                        grupo.</p>
+                                </div>
+                                <div class="card member-card">
+                                    <h5>Omegamon</h5>
+                                    <span class="member-role">Segundo al Mando</span>
+                                    <p>Fusión de WarGreymon y MetalGarurumon. La fuerza ejecutora del orden.</p>
+                                </div>
+                                <div class="card member-card">
+                                    <h5>Dukemon</h5>
+                                    <span class="member-role">Fuerza Contradictoria</span>
+                                    <p>Caballero nacido de datos del caos que busca el equilibrio entre humanos y
+                                        Digimon.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faction-tab-content" id="faction-olympians">
+                            <div class="faction-info">
+                                <div class="faction-logo"><i class="fa-solid fa-bolt-lightning text-yellow"></i></div>
+                                <div>
+                                    <h4>Los Doce Olímpicos (Olympos XII)</h4>
+                                    <p>Doce Digimon de nivel Mega que custodian y gobiernan el servidor alternativo de
+                                        Ilíada bajo el auspicio de Homeros. Tienen habilidades divinas equivalentes a
+                                        los Caballeros Reales. Defienden la libertad y mantienen un pacto de no agresión
+                                        y neutralidad con el servidor de Yggdrasill, protegiendo su dominio de
+                                        invasiones externas.</p>
+                                </div>
+                            </div>
+                            <div class="grid-layout cols-3 mt-3">
+                                <div class="card member-card">
+                                    <h5>Apollomon</h5>
+                                    <span class="member-role">Luz Solar</span>
+                                    <p>Posee poder de fuego solar y una justicia inquebrantable que calienta el
+                                        servidor.</p>
+                                </div>
+                                <div class="card member-card">
+                                    <h5>Dianamon</h5>
+                                    <span class="member-role">Luna Helada</span>
+                                    <p>Controla el hielo absoluto y las emociones frías del servidor nocturno.</p>
+                                </div>
+                                <div class="card member-card">
+                                    <h5>Marsmon</h5>
+                                    <span class="member-role">Combate Físico</span>
+                                    <p>Dios de la guerra que prefiere el combate cuerpo a cuerpo y tácticas militares
+                                        justas.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="faction-tab-content" id="faction-lords">
+                            <div class="faction-info">
+                                <div class="faction-logo"><i class="fa-solid fa-skull text-red"></i></div>
+                                <div>
+                                    <h4>Los Siete Grandes Señores Demonios</h4>
+                                    <p>Los antagonistas definitivos de la red. Representan los siete pecados capitales y
+                                        habitan en la parte más profunda de la Área Oscura (el basurero de datos
+                                        borrados del Mundo Digital). Su objetivo es corromper el sistema y destruir el
+                                        control de los ordenadores centrales para imponer la anarquía digital.</p>
+                                </div>
+                            </div>
+                            <div class="grid-layout cols-3 mt-3">
+                                <div class="card member-card">
+                                    <h5>Lucemon Falldown</h5>
+                                    <span class="member-role">Orgullo</span>
+                                    <p>El ángel caído definitivo. Posee poderes divinos y demoníacos en perfecto
+                                        balance.</p>
+                                </div>
+                                <div class="card member-card">
+                                    <h5>Beelzemon</h5>
+                                    <span class="member-role">Gula</span>
+                                    <p>El motorista solitario del caos. Devora datos de otros Digimon para aumentar su
+                                        poder.</p>
+                                </div>
+                                <div class="card member-card">
+                                    <h5>Lilithmon</h5>
+                                    <span class="member-role">Lujuria</span>
+                                    <p>La diosa de la oscuridad que atrae y destruye el código de sus objetivos mediante
+                                        engaños.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. DIGIDEX -->
+                <section id="digidex" class="content-section">
+                    <div class="section-title-wrapper">
+                        <span class="section-meta">DATS ARCHIVE // DIGIDEX</span>
+                        <h2>REGISTRO DIGIDEX Y MASCOTAS VIRTUALES</h2>
+                    </div>
+
+                    <div class="card border-left-cyan">
+                        <h3>Base de Datos de Especies Digimon</h3>
+                        <p>A continuacion hablaremos sobre los digimon y sus carecteristicas.</p>
+                    </div>
+
+                    <div class="grid-layout cols-3 mt-4">
+                        <!-- Card: Agumon -->
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/7/7f/Agumon_t.gif" alt="Agumon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Agumon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Novato</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong>
+                                    Reptil<br><strong>Ataque:</strong> Baby Flame</p>
+                                <p class="text-xs mt-2 text-secondary">Un Digimon tipo reptil que ha crecido y puede
+                                    caminar en dos patas. Tiene una personalidad muy valiente y evoluciona en el
+                                    poderoso Greymon.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Gabumon -->
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/0/0e/Gabumon_t.gif" alt="Gabumon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Gabumon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Novato</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong>
+                                    Reptil<br><strong>Ataque:</strong> Petit Fire</p>
+                                <p class="text-xs mt-2 text-secondary">Aunque usa una piel de lobo Garurumon para
+                                    protegerse, es en realidad un tímido Digimon tipo reptil. Su evolución principal es
+                                    Garurumon.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Patamon -->
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/7/77/Patamon_b.jpg" alt="Patamon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Patamon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Novato</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong>
+                                    Mamífero<br><strong>Ataque:</strong> Air Shot</p>
+                                <p class="text-xs mt-2 text-secondary">Un simpático Digimon con orejas en forma de alas
+                                    que le permiten flotar. Custodia un código genético ancestral que le permite
+                                    evolucionar en el ángel Angemon.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Gatomon -->
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/7/7a/Gatomon_b.jpg" alt="Gatomon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Gatomon (Tailmon)</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Campeón</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong> Bestia
+                                    Sagrada<br><strong>Ataque:</strong> Cat Punch</p>
+                                <p class="text-xs mt-2 text-secondary">Un Digimon con forma de gato que lleva un anillo
+                                    sagrado en su cola. A pesar de su tamaño, posee garras afiladas y una velocidad
+                                    asombrosa. Evoluciona en Angewomon.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: ShineGreymon -->
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/e/e5/ShineGreymon_b.jpg" alt="ShineGreymon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>ShineGreymon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong> Dragón de
+                                    Luz<br><strong>Ataque:</strong> Glorious Burst</p>
+                                <p class="text-xs mt-2 text-secondary">Un Digimon dragón de luz gigante que lucha
+                                    acumulando el calor solar en su escudo e invocando la espada GeoGrey. Compañero de
+                                    Marcus Damon en <em>DATS</em>.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: MirageGaogamon -->
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/0/0b/MirageGaogamon_b.jpg" alt="MirageGaogamon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>MirageGaogamon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Bestia
+                                    Caballero<br><strong>Ataque:</strong> Double Crescent Mirage</p>
+                                <p class="text-xs mt-2 text-secondary">Su cuerpo está protegido por una armadura de
+                                    metal azul cromo. Se desplaza a velocidad de espejismo para cortar a su oponente.
+                                    Compañero de Thomas en <em>DATS</em>.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Dorumon -->
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/5/50/Dorumon_b.jpg" alt="Dorumon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Dorumon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Novato</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Datos / Tipo
+                                    Antiguo<br><strong>Tipo:</strong> Bestia Prototipo<br><strong>Ataque:</strong> Metal
+                                    Cannon</p>
+                                <p class="text-xs mt-2 text-secondary">Un Digimon prototipo que posee una interfaz
+                                    física en su frente. Al ser portador nativo del Anticuerpo X, desempeñó un rol
+                                    crucial en la supervivencia del Proyecto Arca.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Guilmon -->
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/a/a1/Guilmon_b.jpg" alt="Guilmon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Guilmon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Novato</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Virus<br><strong>Tipo:</strong> Reptil
+                                    Demonio<br><strong>Ataque:</strong> Fire Grenade</p>
+                                <p class="text-xs mt-2 text-secondary">Un Digimon con aspecto de dinosaurio que lleva la
+                                    marca del Peligro Digital (Digital Hazard) en su pecho. Nació directamente de los
+                                    deseos de Takato en <em>Digimon Tamers</em>.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Veemon -->
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/1/1b/Veemon_b.jpg" alt="Veemon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Veemon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Novato</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong> Pequeño
+                                    Dragón<br><strong>Ataque:</strong> V-Headbutt</p>
+                                <p class="text-xs mt-2 text-secondary">Un miembro superviviente de una raza antigua que
+                                    prosperó en la era del Mundo Digital antiguo. Es capaz de usar el poder de los
+                                    Digimentals para evolucionar.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+        <!-- Fans Footer Disclaimer -->
+        <footer
+            style="padding: 20px; border-top: 1px solid var(--border-cyan); text-align: center; font-size: 0.75rem; color: var(--text-muted); background-color: rgba(6, 9, 16, 0.95); z-index: 5;">
+            <p><strong>Digital Terminal</strong> es un proyecto web recreativo creado por y para fans de Digimon. No
+                estamos afiliados con Bandai, Toei Animation ni sus creadores asociados. Todos los nombres, marcas
+                registradas e imágenes de personajes mostrados pertenecen a sus respectivos dueños legales y se utilizan
+                aquí con fines de divulgación y entretenimiento.</p>
+        </footer>
+    </div>
+
+    <!-- Main Logic Script -->
+    <script src="app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iliad Terminal - Homeros Server</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- ==================== ILIAD GATE OVERLAY ==================== -->
+    <div id="iliad-gate-overlay">
+        <canvas id="iliad-canvas"></canvas>
+
+        <!-- Golden Gate Rings -->
+        <div class="iliad-ring-container">
+            <div class="iliad-ring outer-iliad"></div>
+            <div class="iliad-ring middle-iliad"></div>
+            <div class="iliad-ring inner-iliad"></div>
+            <div class="iliad-core">
+                <i class="fa-solid fa-circle-nodes iliad-core-icon"></i>
+            </div>
+        </div>
+
+        <!-- Boot Terminal -->
+        <div class="iliad-terminal">
+            <div class="iliad-terminal-header">
+                <span class="terminal-dot red"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+                <span class="iliad-terminal-title">HOMEROS_BOOT.EXE</span>
+            </div>
+            <div class="iliad-terminal-body" id="iliad-boot-log">
+                <p class="log-line">> INICIANDO CONEXIÓN CON EL SERVIDOR ILÍADA...</p>
+                <p class="log-line">> SOLICITANDO PERMISO AL HOST HOMEROS... <span class="text-yellow">PROCESANDO</span></p>
+            </div>
+        </div>
+
+        <button id="iliad-entry-btn" class="disabled" disabled>
+            <span class="iliad-btn-glow"></span>
+            <span class="btn-text"><i class="fa-solid fa-circle-nodes"></i> ACCEDER AL SERVIDOR ILÍADA</span>
+        </button>
+    </div>
+
+    <!-- ==================== MAIN TERMINAL INTERFACE (HOMEROS GOLDEN DESIGN) ==================== -->
+    <div id="app-container" class="homeros-mode-active hidden">
+        
+        <!-- Background digital matrix effect -->
+        <div class="digital-bg-grid"></div>
+        <div class="scanline"></div>
+
+        <!-- Header Panel -->
+        <header class="main-header">
+            <div class="header-logo">
+                <i class="fa-solid fa-circle-nodes text-cyan logo-icon"></i>
+                <div class="logo-text">
+                    <h1>HOMEROS<span>TERMINAL</span></h1>
+                    <span class="subnet-tag">SERVER // ILÍADA-00</span>
+                </div>
+            </div>
+            <div class="system-status-bar">
+                <div class="status-item">
+                    <span class="status-label">HOST:</span>
+                    <span class="status-value text-yellow"><i class="fa-solid fa-circle pulse-dot"></i> HOMEROS_v1.0</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">IP:</span>
+                    <span class="status-value font-mono">192.168.12.112</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-label">PORTAL:</span>
+                    <span class="status-value text-yellow">ILÍADA</span>
+                </div>
+                <div class="status-item clock-container">
+                    <span id="digital-clock" class="font-mono">00:00:00 AM</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Workspace Layout -->
+        <div class="workspace">
+            
+            <!-- Sidebar Navigation (Homeros Mythological Theme) -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <span class="section-tag">CONSOLA ILÍADA</span>
+                </div>
+                <nav class="nav-menu">
+                    <button class="nav-item active" data-target="homeros-dashboard">
+                        <span class="nav-num">01</span>
+                        <span class="nav-label"><i class="fa-solid fa-terminal"></i> INICIO</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                    <button class="nav-item" data-target="homeros-system">
+                        <span class="nav-num">02</span>
+                        <span class="nav-label"><i class="fa-solid fa-microchip"></i> SISTEMA HOMEROS</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                    <button class="nav-item" data-target="olympos-twelve">
+                        <span class="nav-num">03</span>
+                        <span class="nav-label"><i class="fa-solid fa-shield-halved"></i> OLYMPOS XII</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                    <button class="nav-item" data-target="homeros-digidex">
+                        <span class="nav-num">04</span>
+                        <span class="nav-label"><i class="fa-solid fa-dragon"></i> DIGIDEX ILÍADA</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                    <button class="nav-item" data-target="iliad-history">
+                        <span class="nav-num">05</span>
+                        <span class="nav-label"><i class="fa-solid fa-gavel"></i> LORE & LEYES</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                    <button class="nav-item" data-target="dimensional-jumps">
+                        <span class="nav-num">06</span>
+                        <span class="nav-label"><i class="fa-solid fa-arrows-split-up-and-left"></i> DIMENSIONES</span>
+                        <span class="nav-indicator"></span>
+                    </button>
+                </nav>
+
+                <!-- Interactive Homeros Scan Widget -->
+                <div class="digivice-widget">
+                    <div class="widget-title">ANALIZADOR DE ILÍADA</div>
+                    <div class="digivice-screen">
+                        <div id="analyzer-display">
+                            <p class="display-text text-yellow">> LISTO PARA ESCANEAR...</p>
+                            <p class="display-hint">Buscando códigos de firma mitológicos en el Servidor Homeros</p>
+                        </div>
+                    </div>
+                    <button id="scan-trigger" style="color:var(--accent-cyan); border-color:var(--border-cyan);">
+                        <span class="sensor-glow" style="background:var(--border-cyan-glow);"></span>
+                        <i class="fa-solid fa-fingerprint"></i> ESCANEAR
+                    </button>
+                </div>
+            </aside>
+
+            <!-- Content Area -->
+            <main class="content-viewport">
+                
+                <!-- Search bar -->
+                <div class="search-container">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass search-icon" style="color:var(--accent-cyan)"></i>
+                        <input type="text" id="wiki-search-input" placeholder="Buscar en el Servidor Ilíada (ej: Apollomon, Homeros, Dianamon, Leyes)...">
+                        <button id="search-clear-btn" class="hidden"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <!-- ==================== SECTIONS ==================== -->
+
+                <!-- 1. HOMEROS DASHBOARD -->
+                <section id="homeros-dashboard" class="content-section active">
+                    <div class="hero-banner" style="background: linear-gradient(135deg, #2a1b0d 0%, #100803 100%); border-color: var(--border-cyan);">
+                        <div class="hero-overlay" style="background-image: radial-gradient(rgba(255, 140, 0, 0.1) 1px, transparent 1px);"></div>
+                        <div class="hero-content">
+                            <span class="hero-subtitle" style="color:var(--accent-cyan)">BIENVENIDO AL SERVIDOR ILÍADA</span>
+                            <h2>HOST CENTRAL: HOMEROS</h2>
+                            <p>Explora el dominio digital alternativo regido por la evolución libre, el panteón de los doce olímpicos y la total desconexión de los protocolos represivos de Yggdrasill.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid-layout cols-3">
+                        <div class="card terminal-card text-glow-cyan" style="border-color: var(--border-cyan);">
+                            <div class="card-header">
+                                <i class="fa-solid fa-bolt-lightning text-yellow"></i>
+                                <h3>CONEXIÓN ABIERTA</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="font-mono text-sm">Enlace estable con el servidor de Yggdrasill y Witchchelny. Tráfico de datos interdimensional libre. Protocolos de seguridad olímpica: ACTIVOS.</p>
+                                <span class="status-pill warning" style="background-color:rgba(255,140,0,0.15); color:var(--accent-cyan); border-color:var(--border-cyan);">CONEXIÓN SEGURA</span>
+                            </div>
+                        </div>
+
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-circle-info text-cyan"></i>
+                                <h3>¿QUÉ ES EL SERVIDOR ILÍADA?</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>Un entorno de datos masivo e independiente gestionado por el host <strong>Homeros</strong>. Nació para permitir que la vida digital se desarrollara libremente inspirada en la mitología clásica grecorromana.</p>
+                            </div>
+                        </div>
+
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-infinity text-yellow"></i>
+                                <h3>EVOLUCIÓN LIBRE</h3>
+                            </div>
+                            <div class="card-body">
+                                <p>A diferencia del servidor clásico, en Ilíada no se realiza el formateo preventivo (Proyecto Arca). Se confía en la autorregulación biológica de los datos y el código.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Anomaly Card -->
+                    <div class="card terminal-card mt-4" style="border-color: rgba(255, 183, 0, 0.25); background-color: rgba(40, 25, 5, 0.4);">
+                        <div class="card-header" style="border-bottom: 1px solid rgba(255, 183, 0, 0.1);">
+                            <i class="fa-solid fa-triangle-exclamation text-yellow"></i>
+                            <h3 class="text-yellow">ANOMALÍA EN LA MATRIZ DORADA</h3>
+                        </div>
+                        <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+                            <p class="text-sm text-secondary" style="max-width: 800px;">Se ha detectado una fluctuación inusual en la frecuencia del servidor Ilíada. Posible interferencia dimensional proveniente del núcleo de Yggdrasill. Los Olympos XII han sido notificados y el Pacto de Neutralidad se mantiene vigente.</p>
+                            <span class="status-pill warning" style="background-color:rgba(255,140,0,0.15); color:#ffb700; border-color:rgba(255,183,0,0.3); margin-left: auto;">ALERTA NIVEL 2</span>
+                        </div>
+                    </div>
+
+                    <!-- Historical Banner: Digital Shift -->
+                    <div class="card terminal-card mt-4" style="border-color: rgba(255, 56, 96, 0.25); background-color: rgba(40, 15, 15, 0.4);">
+                        <div class="card-header" style="border-bottom: 1px solid rgba(255, 56, 96, 0.1);">
+                            <i class="fa-solid fa-radiation text-red"></i>
+                            <h3 class="text-red">REGISTRO HISTÓRICO: EL DIGITAL SHIFT</h3>
+                        </div>
+                        <div class="card-body" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 15px;">
+                            <p class="text-sm text-secondary" style="max-width: 800px;">Hace ciclos de datos, una colisión dimensional entre Ilíada y el servidor clásico estuvo a punto de aniquilar ambos mundos. Este fenómeno, conocido como <strong>Digital Shift</strong>, forzó la creación del Pacto de Neutralidad Olímpica entre los Olympos XII y los Caballeros Reales.</p>
+                            <a href="#iliad-history" class="pulse-btn-cyan" data-target="iliad-history" style="--accent-cyan: #ffb700; --accent-cyan-rgb: 255, 183, 0; margin-left: auto;">
+                                <i class="fa-solid fa-book-open"></i> LEER EL PACTO
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="section-divider"><span>ACCESOS DIRECTOS</span></div>
+
+                    <div class="grid-layout cols-5">
+                        <div class="shortcut-box" data-go="homeros-system">
+                            <i class="fa-solid fa-microchip text-yellow"></i>
+                            <h4>Sistema Homeros</h4>
+                            <p>Gobernanza del Servidor Ilíada</p>
+                        </div>
+                        <div class="shortcut-box" data-go="olympos-twelve">
+                            <i class="fa-solid fa-shield-halved text-cyan"></i>
+                            <h4>Olympos XII</h4>
+                            <p>Guardianes del Servidor</p>
+                        </div>
+                        <div class="shortcut-box" data-go="homeros-digidex">
+                            <i class="fa-solid fa-dragon text-yellow"></i>
+                            <h4>Digidex Ilíada</h4>
+                            <p>Registro de Especies</p>
+                        </div>
+                        <div class="shortcut-box" data-go="iliad-history">
+                            <i class="fa-solid fa-gavel text-cyan"></i>
+                            <h4>Leyes de Ilíada</h4>
+                            <p>Filosofía de Homeros</p>
+                        </div>
+                        <div class="shortcut-box" data-go="dimensional-jumps">
+                            <i class="fa-solid fa-arrows-split-up-and-left text-cyan"></i>
+                            <h4>Saltos Dimensionales</h4>
+                            <p>Portales de Red alternativos</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. HOMEROS SYSTEM -->
+                <section id="homeros-system" class="content-section">
+                    <div class="section-title-wrapper">
+                        <span class="section-meta">HOMEROS ARCHIVE // SYSTEM OVERVIEW</span>
+                        <h2>EL SISTEMA HOMEROS: GOBERNANZA DEL SERVIDOR ILÍADA</h2>
+                    </div>
+
+                    <!-- Homeros God Card -->
+                    <div class="grid-layout cols-2">
+                        <div class="card god-card homeros-theme" style="background: linear-gradient(145deg, #1f1408, #0f0c04); border: 1px solid rgba(255, 183, 0, 0.2);">
+                            <div class="card-glow-bg"></div>
+                            <div class="god-card-header">
+                                <div class="god-badge" style="background: rgba(255,183,0,0.12); color: #ffb700; border: 1px solid rgba(255,183,0,0.2);">SISTEMA ANFITRIÓN</div>
+                                <h3 style="color: #ffb700;">HOMEROS</h3>
+                            </div>
+                            <div class="god-card-body">
+                                <p>La computadora anfitriona que gobierna el servidor alternativo <strong>Ilíada</strong>. A diferencia de Yggdrasill, Homeros no impone un orden jerárquico rígido ni ejecuta protocolos de formateo masivo. Su filosofía se basa en la <strong>evolución libre</strong> y la <strong>autorregulación del código</strong>, permitiendo que los Digimon sigan su instinto y desarrollen formas de vida digital sin intervención central.</p>
+                                <ul class="god-list">
+                                    <li><strong>Facción Leal:</strong> Los Doce Olímpicos (Olympos XII)</li>
+                                    <li><strong>Objetivo:</strong> Evolución orgánica ilimitada sin formateos forzados</li>
+                                    <li><strong>Filosofía:</strong> Neutralidad y libre albedrío digital</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="card god-card" style="background: linear-gradient(145deg, #0f0f18, #08080c); border: 1px solid rgba(255, 183, 0, 0.15);">
+                            <div class="card-glow-bg"></div>
+                            <div class="god-card-header">
+                                <div class="god-badge" style="background: rgba(0,240,255,0.12); color: #00f0ff; border: 1px solid rgba(0,240,255,0.2);">CONTRASTE</div>
+                                <h3 style="color: #00f0ff;">YGGDRASILL</h3>
+                            </div>
+                            <div class="god-card-body">
+                                <p>En contraste directo, Yggdrasill centraliza toda la autoridad del Mundo Digital clásico. Ejecuta formateos periódicos (Programa X, Proyecto Arca) para prevenir la saturación del sistema. Sus Caballeros Reales actúan como ejecutores de una voluntad única e incuestionable.</p>
+                                <ul class="god-list">
+                                    <li><strong>Facción Leal:</strong> Caballeros Reales (Royal Knights)</li>
+                                    <li><strong>Objetivo:</strong> Preservación del servidor a cualquier costo</li>
+                                    <li><strong>Filosofía:</strong> Orden jerárquico y control absoluto</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- How Homeros Governs -->
+                    <h3 class="subsection-title mt-5">¿Cómo gobierna Homeros su mundo?</h3>
+
+                    <div class="grid-layout cols-3 mt-3">
+                        <div class="card terminal-card" style="border-color: rgba(255, 183, 0, 0.15);">
+                            <div class="card-header">
+                                <i class="fa-solid fa-feather-pointed text-yellow"></i>
+                                <h3>Evolución Orgánica</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm text-secondary">Homeros no etiqueta el código como "virus" o "vacuna". Todo dato tiene el potencial de evolucionar. Los Digimon de Ilíada desarrollan formas únicas inspiradas en la mitología grecorromana, sin las restricciones genéticas del servidor clásico.</p>
+                            </div>
+                        </div>
+
+                        <div class="card terminal-card" style="border-color: rgba(255, 183, 0, 0.15);">
+                            <div class="card-header">
+                                <i class="fa-solid fa-scale-balanced text-yellow"></i>
+                                <h3>No Intervención</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm text-secondary">A diferencia de Yggdrasill, que formatea capas enteras del Mundo Digital cuando detecta riesgos de sobrecarga, Homeros rara vez interviene directamente. Confía en que el ecosistema digital encuentre su propio equilibrio mediante la autorregulación.</p>
+                            </div>
+                        </div>
+
+                        <div class="card terminal-card" style="border-color: rgba(255, 183, 0, 0.15);">
+                            <div class="card-header">
+                                <i class="fa-solid fa-handshake text-yellow"></i>
+                                <h3>Pacto de Neutralidad</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm text-secondary">Los Olympos XII establecieron un pacto de no agresión con los Caballeros Reales tras el fenómeno <em>Digital Shift</em>. Ambos servidores permanecen aislados pero conectados mediante pasarelas controladas, manteniendo sus respectivas jurisdicciones.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Governance Principles -->
+                    <div class="card terminal-card mt-4" style="border-color: rgba(255, 183, 0, 0.15);">
+                        <div class="card-header">
+                            <i class="fa-solid fa-list-check text-yellow"></i>
+                            <h3>Principios de Gobierno del Servidor Ilíada</h3>
+                        </div>
+                        <div class="card-body">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px;">
+                                <div>
+                                    <p class="text-sm" style="color: #ffb700; font-weight: 600; margin-bottom: 4px;">✦ Libre Albedrío Digital</p>
+                                    <p class="text-sm text-secondary">Cada Digimon en Ilíada posee agencia propia. No existen "directivas divinas" que dicten el comportamiento. Los Olympos XII actúan como guías, no como amos.</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm" style="color: #ffb700; font-weight: 600; margin-bottom: 4px;">✦ Evolución Sin Barreras</p>
+                                    <p class="text-sm text-secondary">No hay niveles de evolución predeterminados ni restricciones de atributo. Un Digimon puede evolucionar en múltiples direcciones dependiendo de sus experiencias y entorno.</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm" style="color: #ffb700; font-weight: 600; margin-bottom: 4px;">✦ Memoria Persistente</p>
+                                    <p class="text-sm text-secondary">Ilíada no ejecuta formateos preventivos. Los datos antiguos permanecen, permitiendo que la historia y la cultura digital se acumulen generando un ecosistema más rico.</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm" style="color: #ffb700; font-weight: 600; margin-bottom: 4px;">✦ Consejo de Pares</p>
+                                    <p class="text-sm text-secondary">Los Olympos XII gobiernan como un consejo, no como una jerarquía. Cada uno defiende su propio dominio y resuelven disputas mediante el diálogo y pactos de honor.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- 3. OLYMPOS XII -->
+                <section id="olympos-twelve" class="content-section">
+                    <div class="section-title-wrapper">
+                        <span class="section-meta">HOMEROS ARCHIVE // OLYMPIANS</span>
+                        <h2>LOS DOCE OLÍMPICOS (OLYMPOS XII)</h2>
+                    </div>
+
+                    <div class="card border-left-cyan">
+                        <h3>El Panteón Protector de la Ilíada</h3>
+                        <p>Los Doce Olímpicos son la contraparte directa de los Caballeros Reales de Yggdrasill. Gobernados bajo la supervisión de Homeros, cada uno representa una deidad de la mitología grecorromana y posee un dominio único sobre los elementos y aspectos del servidor Ilíada. A diferencia de los Caballeros Reales, no siguen órdenes centralizadas sino que actúan por iniciativa propia, guiados por pactos de honor y una visión compartida de libertad evolutiva.</p>
+                    </div>
+
+                    <!-- Faction Tabs (like index.html) -->
+                    <div class="faction-tabs mt-4">
+                        <div class="faction-tab-headers">
+                            <button class="faction-tab-btn active" data-faction="olympians">OLYMPOS XII</button>
+                            <button class="faction-tab-btn" data-faction="divine">PAREJAS DIVINAS</button>
+                            <button class="faction-tab-btn" data-faction="allies">ALIADOS DEL PANTEÓN</button>
+                        </div>
+
+                        <!-- Tab 1: All Olympians -->
+                        <div class="faction-tab-content active" id="faction-olympians">
+                            <div class="faction-info">
+                                <div class="faction-logo"><i class="fa-solid fa-bolt-lightning text-yellow"></i></div>
+                                <div>
+                                    <h4>Los Doce Olímpicos (Olympos XII)</h4>
+                                    <p>Doce Digimon de nivel Mega que custodian y gobiernan el servidor alternativo de Ilíada bajo el auspicio de Homeros. Tienen habilidades divinas equivalentes a los Caballeros Reales y protegen su dominio de invasiones externas mientras mantienen el equilibrio natural del servidor.</p>
+                                </div>
+                            </div>
+                            <div class="grid-layout cols-3 mt-3">
+                                <!-- Apollomon -->
+                                <div class="card digimon-dex-card">
+                                    <div class="digimon-img-container">
+                                        <img src="https://static.wikia.nocookie.net/digimon/images/d/dc/Apollomon_b.jpg" alt="Apollomon" class="digimon-img-placeholder">
+                                    </div>
+                                    <div class="card-header mt-2">
+                                        <h3>Apollomon</h3>
+                                        <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Dios Divino / Sol<br><strong>Ataque:</strong> Sol Blaster</p>
+                                        <p class="text-xs mt-2 text-secondary">Controla el calor solar del servidor. Posee un fuerte sentido de la justicia y la bondad, capaz de fundir cualquier virus de red con su luz purificadora.</p>
+                                    </div>
+                                </div>
+                                <!-- Dianamon -->
+                                <div class="card digimon-dex-card">
+                                    <div class="digimon-img-container">
+                                        <img src="https://static.wikia.nocookie.net/digimon/images/8/8d/Dianamon_b.jpg" alt="Dianamon" class="digimon-img-placeholder">
+                                    </div>
+                                    <div class="card-header mt-2">
+                                        <h3>Dianamon</h3>
+                                        <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Dios Divino / Luna<br><strong>Ataque:</strong> Goodnight Moon</p>
+                                        <p class="text-xs mt-2 text-secondary">Controla el hielo absoluto y el sector nocturno del servidor. Representa la contraparte fría y estratégica de Apollomon. Su luz plateada congela los datos corruptos.</p>
+                                    </div>
+                                </div>
+                                <!-- Marsmon -->
+                                <div class="card digimon-dex-card">
+                                    <div class="digimon-img-container">
+                                        <img src="https://static.wikia.nocookie.net/digimon/images/c/cb/Marsmon_b.jpg" alt="Marsmon" class="digimon-img-placeholder">
+                                    </div>
+                                    <div class="card-header mt-2">
+                                        <h3>Marsmon</h3>
+                                        <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong> Dios del Combate<br><strong>Ataque:</strong> Corona Sanctions</p>
+                                        <p class="text-xs mt-2 text-secondary">Especializado en tácticas de guerra física. Lucha cuerpo a cuerpo de forma honorable usando técnicas marciales digitales forjadas en el fragor de la batalla.</p>
+                                    </div>
+                                </div>
+                                <!-- Minervamon -->
+                                <div class="card digimon-dex-card">
+                                    <div class="digimon-img-container">
+                                        <img src="https://static.wikia.nocookie.net/digimon/images/3/39/Minervamon_b.jpg" alt="Minervamon" class="digimon-img-placeholder">
+                                    </div>
+                                    <div class="card-header mt-2">
+                                        <h3>Minervamon</h3>
+                                        <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-sm"><strong>Atributo:</strong> Virus<br><strong>Tipo:</strong> Diosa de la Sabiduría<br><strong>Ataque:</strong> Crazy Merry-Go-Round</p>
+                                        <p class="text-xs mt-2 text-secondary">Una diosa con aspecto infantil que porta una espada gigante más grande que ella. Posee una fuerza física inmensa y un carácter alegre pero volátil. Es la estratega del consejo.</p>
+                                    </div>
+                                </div>
+                                <!-- Neptunemon -->
+                                <div class="card digimon-dex-card">
+                                    <div class="digimon-img-container">
+                                        <img src="https://static.wikia.nocookie.net/digimon/images/7/75/Neptunemon_b.jpg" alt="Neptunemon" class="digimon-img-placeholder">
+                                    </div>
+                                    <div class="card-header mt-2">
+                                        <h3>Neptunemon</h3>
+                                        <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong> Dios Marino<br><strong>Ataque:</strong> Wave of Depth</p>
+                                        <p class="text-xs mt-2 text-secondary">Gobierna el Océano Net del servidor Ilíada. Capaz de invocar tsunamis de datos masivos para purificar las profundidades digitales y limpiar amenazas marinas.</p>
+                                    </div>
+                                </div>
+                                <!-- Vulcanusmon -->
+                                <div class="card digimon-dex-card">
+                                    <div class="digimon-img-container">
+                                        <img src="https://static.wikia.nocookie.net/digimon/images/d/d9/Vulcanusmon_b.jpg" alt="Vulcanusmon" class="digimon-img-placeholder">
+                                    </div>
+                                    <div class="card-header mt-2">
+                                        <h3>Vulcanusmon</h3>
+                                        <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Dios Herrero<br><strong>Ataque:</strong> Bomber Art</p>
+                                        <p class="text-xs mt-2 text-secondary">El artífice de las mejores armas de la red. Ha forjado armas legendarias como la espada de Beelzemon, la lanza de Marsmon y el escudo de Jupitermon.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 2: Divine Pairs -->
+                        <div class="faction-tab-content" id="faction-divine">
+                            <div class="faction-info">
+                                <div class="faction-logo"><i class="fa-solid fa-sun text-yellow"></i> <i class="fa-solid fa-moon text-cyan"></i></div>
+                                <div>
+                                    <h4>Parejas Divinas del Olimpo Digital</h4>
+                                    <p>Entre los Olympos XII existen vínculos divinos que conectan sus códigos fuente. Estas parejas representan fuerzas opuestas pero complementarias que mantienen el equilibrio del servidor Ilíada.</p>
+                                </div>
+                            </div>
+                            <div class="grid-layout cols-2 mt-3">
+                                <div class="card terminal-card" style="border-color: rgba(255, 183, 0, 0.15);">
+                                    <div class="card-header">
+                                        <i class="fa-solid fa-sun text-yellow"></i>
+                                        <i class="fa-solid fa-plus text-xs"></i>
+                                        <i class="fa-solid fa-moon text-cyan"></i>
+                                        <h3>Apollomon + Dianamon</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-sm text-secondary">La pareja solar-lunar que gobierna el ciclo día-noche del servidor. Cuando sus códigos se fusionan mediante el <strong>DigiCross</strong>, emergen como <strong>GraceNovamon</strong>, un Digimon de nivel Ultra que posee el poder de una galaxia entera. Su ataque combinado, <em>Ecliptic Blast</em>, puede regenerar o destruir sectores completos del servidor.</p>
+                                    </div>
+                                </div>
+                                <div class="card terminal-card" style="border-color: rgba(255, 183, 0, 0.15);">
+                                    <div class="card-header">
+                                        <i class="fa-solid fa-crown text-yellow"></i>
+                                        <i class="fa-solid fa-plus text-xs"></i>
+                                        <i class="fa-solid fa-heart text-red"></i>
+                                        <h3>Jupitermon + Junomon</h3>
+                                    </div>
+                                    <div class="card-body">
+                                        <p class="text-sm text-secondary">La pareja real del Olimpo. Jupitermon es el juez supremo del servidor, mientras que Junomon, su contraparte, personifica el amor y la protección del hogar digital. Junomon posee dos modos: <strong>Modo Espada</strong>, donde canaliza la furia divina, y <strong>Modo Escudo</strong>, donde despliega una barrera de datos inquebrantable.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Tab 3: Allies -->
+                        <div class="faction-tab-content" id="faction-allies">
+                            <div class="faction-info">
+                                <div class="faction-logo"><i class="fa-solid fa-handshake text-cyan"></i></div>
+                                <div>
+                                    <h4>Aliados del Panteón Olímpico</h4>
+                                    <p>Además de los doce miembros principales, existen otras entidades divinas y héroes que colaboran con los Olympos XII en la defensa del servidor Ilíada. These beings are not full members but serve as allies and champions.</p>
+                                </div>
+                            </div>
+                            <div class="grid-layout cols-3 mt-3">
+                                <div class="card member-card">
+                                    <h5>Jupitermon</h5>
+                                    <span class="member-role" style="color: #ffb700;">Rey del Olimpo</span>
+                                    <p style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">Gobernante supremo del panteón. Su rayo divino juzga el código del servidor. <strong>Ataque:</strong> Thunderbolt of Judgment.</p>
+                                </div>
+                                <div class="card member-card">
+                                    <h5>Junomon</h5>
+                                    <span class="member-role" style="color: #ffb700;">Reina del Olimpo</span>
+                                    <p style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">Protectora del hogar divino. Cambia entre Modo Espada y Modo Escudo según la amenaza. <strong>Ataque:</strong> Olympus Love.</p>
+                                </div>
+                                <div class="card member-card">
+                                    <h5>Plutomon</h5>
+                                    <span class="member-role" style="color: #ff3860;">Señor del Inframundo</span>
+                                    <p style="font-size:0.72rem; color:var(--text-muted); margin-top:4px;">Guardián de los datos eliminados del servidor. Su presencia garantiza que ningún código se pierda para siempre. <strong>Ataque:</strong> Hell's Gate.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. HOMEROS DIGIDEX -->
+                <section id="homeros-digidex" class="content-section">
+                    <div class="section-title-wrapper">
+                        <span class="section-meta">HOMEROS ARCHIVE // DIGIDEX</span>
+                        <h2>DIGIDEX ILÍADA: REGISTRO DE ESPECIES</h2>
+                    </div>
+
+                    <div class="card border-left-cyan">
+                        <h3>Base de Datos de Especies del Servidor Ilíada</h3>
+                        <p>Registro taxonómico de los Digimon que habitan el servidor de Homeros. Organizados por clasificación divina y rango evolutivo.</p>
+                    </div>
+
+                    <!-- Group 1: Soberanos del Olimpo -->
+                    <h3 class="subsection-title mt-5"><i class="fa-solid fa-crown text-yellow"></i> Soberanos del Olimpo (Mega)</h3>
+                    <div class="grid-layout cols-3 mt-3">
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/a/a8/Jupitermon_b.jpg/revision/latest?cb=20220525030154" alt="Jupitermon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Jupitermon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong> Dios del Trueno<br><strong>Ataque:</strong> Thunderbolt of Judgment</p>
+                                <p class="text-xs mt-2 text-secondary">Rey del Olimpo Digital. Gobierna desde el Monte Olimpo empuñando un rayo divino que puede purificar o destruir cualquier código corrupto. Es el juez supremo del servidor Ilíada.</p>
+                            </div>
+                        </div>
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/a/a6/Junomon_b.jpg/revision/latest?cb=20220525030154" alt="Junomon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Junomon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Diosa del Amor<br><strong>Ataque:</strong> Olympus Love</p>
+                                <p class="text-xs mt-2 text-secondary">Reina del Olimpo y contraparte de Jupitermon. Cambia entre Modo Espada (furia divina) y Modo Escudo (protección absoluta). Protege el hogar digital de los Olímpicos.</p>
+                            </div>
+                        </div>
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/d/dd/Plutomon_b.jpg/revision/latest?cb=20220525030154" alt="Plutomon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Plutomon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Mega</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Virus<br><strong>Tipo:</strong> Dios del Inframundo<br><strong>Ataque:</strong> Hell's Gate</p>
+                                <p class="text-xs mt-2 text-secondary">Señor del Inframundo Digital. Su dominio son los datos eliminados y la memoria olvidada del servidor. Garantiza que ningún código se pierda para siempre, gobernando el ciclo de muerte y renacimiento digital.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 2: Fusión Suprema -->
+                    <h3 class="subsection-title mt-5"><i class="fa-solid fa-star text-yellow"></i> Fusión Suprema (Ultra)</h3>
+                    <div class="grid-layout cols-1 mt-3" style="grid-template-columns: 1fr 1fr 1fr;">
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/e/e5/GraceNovamon_b.jpg/revision/latest?cb=20170728044016" alt="GraceNovamon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>GraceNovamon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Ultra</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Dios Galáctico<br><strong>Ataque:</strong> Ecliptic Blast</p>
+                                <p class="text-xs mt-2 text-secondary">La fusión suprema de Apollomon y Dianamon mediante DigiCross. Su poder equivale al de una galaxia entera. Aparece solo cuando el servidor Ilíada enfrenta una amenaza de aniquilación total, combinando el calor solar y el hielo lunar en un único ser de poder inconmensurable.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 3: Heraldos Divinos -->
+                    <h3 class="subsection-title mt-5"><i class="fa-solid fa-feather text-cyan"></i> Heraldos Divinos (Novato / Campeón)</h3>
+                    <div class="grid-layout cols-3 mt-3">
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/1/14/Coronamon_b.jpg/revision/latest?cb=20201122035231" alt="Coronamon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Coronamon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Novato</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong> Bestia de Fuego<br><strong>Ataque:</strong> Corona Blaze</p>
+                                <p class="text-xs mt-2 text-secondary">Un Digimon con forma de pequeño león de fuego que porta una llama en forma de corona en su frente. Es la forma inicial de Apollomon y su fuego sagrado arde con la promesa del sol. Evoluciona a Firamon y luego a Apollomon.</p>
+                            </div>
+                        </div>
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/b/bc/Lunamon_b.jpg/revision/latest?cb=20201122034941" alt="Lunamon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Lunamon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Novato</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Bestia de Agua<br><strong>Ataque:</strong> Luna Bell</p>
+                                <p class="text-xs mt-2 text-secondary">Un pequeño Digimon acuático con una diadema en forma de luna creciente. Es la forma inicial de Dianamon. Su canto lunar puede calmar las tormentas de datos del Océano Net. Evoluciona a Lekismon y luego a Dianamon.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Group 4: Bestias del Olimpo -->
+                    <h3 class="subsection-title mt-5"><i class="fa-solid fa-paw text-yellow"></i> Bestias del Olimpo (Campeón / Mega)</h3>
+                    <div class="grid-layout cols-3 mt-3">
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/5/5d/Firamon_b.jpg/revision/latest?cb=20201122035931" alt="Firamon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Firamon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Campeón</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong> Bestia de Fuego<br><strong>Ataque:</strong> Fire Tornado</p>
+                                <p class="text-xs mt-2 text-secondary">Evolución de Coronamon. Un lobo de fuego gigante que galopa por el cielo de Ilíada dejando estelas incandescentes. Su rugido puede derretir los glaciares de datos del servidor.</p>
+                            </div>
+                        </div>
+                        <div class="card digimon-dex-card">
+                            <div class="digimon-img-container">
+                                <img src="https://static.wikia.nocookie.net/digimon/images/1/13/Lekismon_b.jpg/revision/latest?cb=20201122035603" alt="Lekismon" class="digimon-img-placeholder">
+                            </div>
+                            <div class="card-header mt-2">
+                                <h3>Lekismon</h3>
+                                <span class="status-pill warning" style="margin-top:0; margin-left:auto;">Campeón</span>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Bestia Lunar<br><strong>Ataque:</strong> Crescent Slash</p>
+                                <p class="text-xs mt-2 text-secondary">Evolución de Lunamon. Un felino plateado que danza bajo la luz lunar. Sus garras cortan los datos enemigos con la precisión de un cirujano digital. Es el guardián de los bosques de Dafne.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </section>
+
+                <!-- 5. ILIAD HISTORY -->
+                <section id="iliad-history" class="content-section">
+                    <div class="section-title-wrapper">
+                        <span class="section-meta">HOMEROS ARCHIVE // LORE & LAWS</span>
+                        <h2>HISTORIA, LEYES Y FILOSOFÍA DE HOMEROS</h2>
+                    </div>
+
+                    <!-- Lore Intro -->
+                    <div class="card border-left-cyan">
+                        <h3>El Origen del Servidor Ilíada</h3>
+                        <p>El servidor Ilíada no siempre existió. Nació como una rama alternativa del Mundo Digital clásico, creada por Homeros como un experimento de evolución descentralizada. Mientras Yggdrasill optó por un modelo de control jerárquico con formateos periódicos, Homeros diseñó un ecosistema donde la vida digital pudiera florecer sin intervención externa, tomando como inspiración los mitos y leyendas de la antigua Grecia. Con el tiempo, este servidor alternativo desarrolló su propia geografía, sus propias reglas y sus propios dioses protectores: los Olympos XII.</p>
+                    </div>
+
+                    <!-- Timeline -->
+                    <h3 class="subsection-title mt-5">Línea Temporal del Servidor Ilíada</h3>
+                    <div class="interactive-timeline mt-3">
+                        <div class="timeline-item">
+                            <div class="timeline-badge"><i class="fa-solid fa-microchip"></i></div>
+                            <div class="timeline-card">
+                                <span class="timeline-date">Era 0</span>
+                                <h4>Nacimiento de Ilíada</h4>
+                                <p>Homeros genera un servidor paralelo independiente de Yggdrasill. Las primeras formas de vida digital emergen espontáneamente del código, sin la intervención de ningún programador externo. El servidor adopta una estructura inspirada en la geografía y mitología de la Antigua Grecia.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-badge"><i class="fa-solid fa-crown"></i></div>
+                            <div class="timeline-card">
+                                <span class="timeline-date">Era I</span>
+                                <h4>El Despertar de los Olímpicos</h4>
+                                <p>Doce Digimon de nivel Mega emergen de los picos de datos más altos del servidor. Cada uno encarna un aspecto de la mitología clásica y reclama un dominio sobre los elementos del mundo digital. Se autodenominan Olympos XII y establecen el Monte Olimpo Digital como su sede de gobierno.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-badge"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div class="timeline-card">
+                                <span class="timeline-date">Era II</span>
+                                <h4>El Primer Contacto</h4>
+                                <p>Los servidores de Yggdrasill detectan la existencia de Ilíada. Se producen los primeros conflictos fronterizos cuando Digimon del servidor clásico cruzan accidentalmente al territorio de Homeros. Los Royal Knights y los Olympos XII se enfrentan en escaramuzas menores.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-badge"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <div class="timeline-card">
+                                <span class="timeline-date">Era III</span>
+                                <h4>El Digital Shift</h4>
+                                <p>Una colisión dimensional masiva amenaza con fusionar ambos servidores. El fenómeno, conocido como <strong>Digital Shift</strong>, provoca la corrupción de datos a ambos lados y casi aniquila la vida digital en ambos mundos. Es el evento más catastrófico en la historia de los servidores.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-badge"><i class="fa-solid fa-handshake"></i></div>
+                            <div class="timeline-card">
+                                <span class="timeline-date">Era IV</span>
+                                <h4>El Pacto de Neutralidad</h4>
+                                <p>Tras el Digital Shift, Jupitermon y Omegamon negocian un tratado histórico. Los Olympos XII y los Caballeros Reales firman el <strong>Pacto de Neutralidad Olímpica</strong>, estableciendo pasarelas controladas entre servidores y prohibiendo la intervención directa en los asuntos del otro.</p>
+                            </div>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="timeline-badge"><i class="fa-solid fa-clock"></i></div>
+                            <div class="timeline-card">
+                                <span class="timeline-date">Era Actual</span>
+                                <h4>La Era de la Coexistencia</h4>
+                                <p>Ambos servidores operan en paz, conectados mediante el Dimensional Hub. Los Olympos XII continúan gobernando Ilíada bajo los principios de libertad, honor y evolución sin restricciones. El Pacto se mantiene vigente.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Comparison Table Section -->
+                    <h3 class="subsection-title mt-5">Arquitectura del Sistema: Homeros vs Yggdrasill</h3>
+
+                    <div class="grid-layout cols-2 mt-3">
+                        <div class="card glass-card">
+                            <h3>Homeros frente a Yggdrasill: Dos Filosofías</h3>
+                            <p class="text-sm text-secondary">El conflicto subyacente entre los dos ordenadores centrales no es militar, sino de arquitectura del sistema:</p>
+                            
+                            <table class="comparison-table mt-3">
+                                <thead>
+                                    <tr>
+                                        <th>CRITERIO</th>
+                                        <th class="text-cyan">YGGDRASILL</th>
+                                        <th class="text-yellow">HOMEROS</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Tolerancia al Caos</strong></td>
+                                        <td>Baja. Prefiere el orden jerárquico y sistemático.</td>
+                                        <td>Alta. Considera el caos como un motor evolutivo.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Intervención</strong></td>
+                                        <td>Formatea capas enteras ante riesgos de sobrecarga.</td>
+                                        <td>Interviene raramente, confía en la autorregulación.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Evolución</strong></td>
+                                        <td>Controlada por directivas lógicas de red.</td>
+                                        <td>Libre, generando ramas y variantes impredecibles.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Jerarquía</strong></td>
+                                        <td>Vertical. Los Royal Knights ejecutan órdenes directas.</td>
+                                        <td>Horizontal. Los Olympos XII actúan como un consejo de pares.</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Manejo de Amenazas</strong></td>
+                                        <td>Eliminación inmediata mediante protocolos de seguridad.</td>
+                                        <td>Absorción y reciclaje del código en el ciclo evolutivo.</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="card info-box border-glow">
+                            <h3>El Pacto de Neutralidad Olímpica</h3>
+                            <p class="text-sm text-secondary mt-2">Tras el catastrófico fenómeno del <strong>Digital Shift</strong>, donde ambos servidores estuvieron a punto de colisionar y aniquilarse mutuamente, los Olympos XII y los Caballeros Reales establecieron un acuerdo de no agresión que perdura hasta hoy.</p>
+                            <p class="text-sm text-secondary mt-3"><strong>Términos del Pacto:</strong></p>
+                            <ul style="font-size:0.78rem; color:var(--text-muted); line-height:1.8; padding-left:16px; margin-top:6px;">
+                                <li>Los Olympos XII no interferirán en los asuntos del servidor de Yggdrasill.</li>
+                                <li>Los Caballeros Reales no ingresarán a Ilíada sin autorización expresa de Homeros.</li>
+                                <li>Se mantendrán pasarelas controladas para el tráfico de datos esencial entre ambos mundos.</li>
+                                <li>Cada servidor respeta la soberanía del otro, incluyendo sus métodos de gobierno y evolución.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- The Laws of Iliad -->
+                    <h3 class="subsection-title mt-5">Las Leyes No Escritas de Ilíada</h3>
+                    <p class="text-sm text-secondary mt-2">A diferencia del sistema legalista de Yggdrasill, Ilíada opera bajo principios filosóficos que los Olympos XII defienden por convicción, no por mandato:</p>
+
+                    <div class="grid-layout cols-2 mt-3">
+                        <div class="card terminal-card" style="border-color: rgba(255, 183, 0, 0.15);">
+                            <div class="card-header">
+                                <i class="fa-solid fa-feather text-yellow"></i>
+                                <h3>I. La Ley del Libre Albedrío</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm text-secondary">Todo Digimon en Ilíada tiene derecho a elegir su propio camino evolutivo. No existen etiquetas de "virus" o "vacuna" como determinantes morales. El código de cada ser es su propia escritura sagrada.</p>
+                            </div>
+                        </div>
+                        <div class="card terminal-card" style="border-color: rgba(255, 183, 0, 0.15);">
+                            <div class="card-header">
+                                <i class="fa-solid fa-shield text-yellow"></i>
+                                <h3>II. La Ley del Honor Olímpico</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm text-secondary">Los conflictos entre Digimon se resuelven mediante combates de honor o arbitraje de los Olympos XII. No existe una policía digital ni un sistema penal; cada comunidad regula sus propios asuntos.</p>
+                            </div>
+                        </div>
+                        <div class="card terminal-card" style="border-color: rgba(255, 183, 0, 0.15);">
+                            <div class="card-header">
+                                <i class="fa-solid fa-leaf text-yellow"></i>
+                                <h3>III. La Ley del Ciclo Natural</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm text-secondary">Los datos no se eliminan mediante formateos forzados. Cuando un Digimon perece, su código se recicla en el Océano Net y eventualmente renace como nueva vida digital, manteniendo fragmentos de memoria de su existencia anterior.</p>
+                            </div>
+                        </div>
+                        <div class="card terminal-card" style="border-color: rgba(255, 183, 0, 0.15);">
+                            <div class="card-header">
+                                <i class="fa-solid fa-hand-fist text-yellow"></i>
+                                <h3>IV. La Ley de la No Intervención</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm text-secondary">Ningún Olímpico puede imponer su voluntad sobre el dominio de otro. Cada uno gobierna su territorio de forma autónoma. Solo en amenazas que afecten a todo el servidor, el consejo se reúne en el Monte Olimpo para deliberar.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Myths & Legends -->
+                    <h3 class="subsection-title mt-5">Mitos y Leyendas de Ilíada</h3>
+
+                    <div class="grid-layout cols-3 mt-3">
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-scroll text-yellow"></i>
+                                <h3>La Forja del Olimpo</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm text-secondary">Se dice que Vulcanusmon forjó las armas de los Olympos XII en el núcleo de datos del servidor, usando el calor de la fusión de los primeros códigos. La espada de Marsmon, el escudo de Jupitermon y el báculo de Minervamon fueron creados en aquella primera fragua divina.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-mask text-yellow"></i>
+                                <h3>La Rebelión de Plutomon</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm text-secondary">Plutomon, el señor del inframundo digital, desafió una vez el consejo de los Olímpicos al negarse a reciclar los datos de un territorio completo. Tras un largo conflicto, se alcanzó el acuerdo de que Plutomon gobernaría los datos eliminados con total autonomía, siempre que no interfiriera con los reinos de la superficie.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-star text-yellow"></i>
+                                <h3>El Puente del Arcoíris</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm text-secondary">Una leyenda entre los Digimon de Ilíada cuenta que existe un puente de datos multicolor que conecta directamente el Monte Olimpo con el núcleo de Homeros. Solo los Olímpicos pueden cruzarlo, y se dice que quien lo atraviese sin ser digno será desintegrado en datos puros.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 6. DIMENSIONAL JUMPS / GEOGRAPHY -->
+                <section id="dimensional-jumps" class="content-section">
+                    <div class="section-title-wrapper">
+                        <span class="section-meta">HOMEROS ARCHIVE // DIMENSIONS & GATEWAYS</span>
+                        <h2>GEOGRAFÍA Y PUENTES INTER-DIMENSIONALES DE ILÍADA</h2>
+                    </div>
+
+                    <!-- Nature of Iliad Dimensions -->
+                    <div class="grid-layout cols-2">
+                        <div class="card glass-card">
+                            <h3>La Naturaleza del Servidor Ilíada</h3>
+                            <p>Ilíada no es un simple subdirectorio del Mundo Digital clásico. Es un servidor independiente que corre en paralelo dentro del ciberespacio global. Su estructura geográfica está inspirada en la mitología grecorromana, con regiones que representan los dominios de los distintos Olímpicos. El acceso a Ilíada solo es posible mediante pasarelas autorizadas por Homeros, ya que el servidor posee su propio protocolo de enrutamiento de datos.</p>
+                            <p class="mt-2 text-yellow font-mono text-sm">> Mundo Real (Tierra) &lt;-&gt; Ciberespacio &lt;-&gt; Yggdrasill ↔ Ilíada (Homeros)</p>
+                        </div>
+
+                        <div class="card info-box border-glow">
+                            <div class="matrix-effect-box">
+                                <div class="matrix-code">ILÍADA_LAYER_01: MONTE_OLIMPO</div>
+                                <div class="matrix-code">ILÍADA_LAYER_02: LLANURA_DE_TROYA</div>
+                                <div class="matrix-code">ILÍADA_LAYER_03: OCÉANO_NET</div>
+                                <div class="matrix-code">ILÍADA_LAYER_04: INFRAMUNDO</div>
+                            </div>
+                            <h4 class="mt-3">Las Capas del Servidor Ilíada</h4>
+                            <p class="text-sm">A diferencia de la estructura de capas de Yggdrasill, Ilíada organiza sus datos en regiones mitológicas. El <strong>Monte Olimpo</strong> es la capa más elevada, donde residen los Olympos XII. La <strong>Llanura de Troya</strong> es el reino de los Digimon mortales, donde ocurren los conflictos y las leyendas. El <strong>Océano Net</strong> rodea y conecta todas las regiones, mientras que el <strong>Inframundo</strong> es el reino de Plutomon, donde los datos eliminados encuentran su descanso final.</p>
+                        </div>
+                    </div>
+
+                    <!-- Geography: Regions of Iliad -->
+                    <h3 class="subsection-title mt-5">Geografía del Servidor Ilíada</h3>
+                    <div class="grid-layout cols-3 mt-3">
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-mountain text-yellow"></i>
+                                <h3>Monte Olimpo</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">La región más elevada del servidor. Aquí se encuentra el palacio de Jupitermon y el consejo de los Olympos XII. Solo los Digimon más poderosos pueden acceder a esta capa de datos, protegida por un cortafuegos divino.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-chess-board text-cyan"></i>
+                                <h3>Llanura de Troya</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">El corazón del servidor Ilíada. Una vasta extensión de datos donde la mayoría de los Digimon habitan y evolucionan. Es el escenario de las grandes batallas entre héroes digitales y amenazas del sistema.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-water text-cyan"></i>
+                                <h3>Océano Net</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">Gobernado por Neptunemon, este océano de datos líquidos rodea todas las regiones de Ilíada. Las corrientes de datos transportan información y energía evolutiva entre las distintas capas del servidor.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-skull text-red"></i>
+                                <h3>Inframundo Digital</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">El reino de Plutomon. Aquí reposan los datos eliminados, los Digimon caídos y la memoria histórica del servidor. Es el equivalente al Área Oscura de Yggdrasill, pero con una estructura más organizada.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-tree text-yellow"></i>
+                                <h3>Bosque de Dafne</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">Un bosque digital sagrado donde los datos crecen como árboles. Se dice que quien se pierde en sus senderos encuentra fragmentos de código de los primeros Digimon de Ilíada.</p>
+                            </div>
+                        </div>
+                        <div class="card glass-card">
+                            <div class="card-header">
+                                <i class="fa-solid fa-volcano text-red"></i>
+                                <h3>Forja de Vulcanusmon</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="text-sm">Un volcán de datos activo donde Vulcanusmon fabrica las armas de los dioses. El calor generado por la fusión de código antiguo alimenta sus fraguas, creando artefactos de poder incalculable.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Portal Mechanics -->
+                    <div class="card terminal-card mt-4" style="border-color: rgba(255, 183, 0, 0.15);">
+                        <div class="card-header">
+                            <i class="fa-solid fa-arrows-spin text-yellow"></i>
+                            <h3>Mecánica de los Saltos Dimensionales</h3>
+                        </div>
+                        <div class="card-body">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                                <div>
+                                    <p class="text-sm" style="color: #ffb700; font-weight: 600; margin-bottom: 4px;">✦ Pasarela Yggdrasill ↔ Ilíada</p>
+                                    <p class="text-sm text-secondary">El enlace más antiguo y estable. Controlado por el Pacto de Neutralidad, solo permite el tránsito de datos esenciales y mensajeros autorizados. Royal Knights y Olympos XII tienen acceso preferencial.</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm" style="color: #ffb700; font-weight: 600; margin-bottom: 4px;">✦ Puente con Witchchelny</p>
+                                    <p class="text-sm text-secondary">Una conexión más reciente y experimental. Los magos de Witchchelny han logrado establecer un enlace con Ilíada mediante hechizos de alto nivel, permitiendo el intercambio de conocimiento mágico entre ambos servidores.</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm" style="color: #ffb700; font-weight: 600; margin-bottom: 4px;">✦ Portal del Dimensional Hub</p>
+                                    <p class="text-sm text-secondary">El centro de conexión multidimensional permite navegar entre los tres servidores host mediante una interfaz unificada. Es la puerta de entrada principal para explorar el ciberespacio.</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm" style="color: #ffb700; font-weight: 600; margin-bottom: 4px;">✦ El Digital Shift como Portal Natural</p>
+                                    <p class="text-sm text-secondary">Cuando la saturación de datos en un servidor alcanza un punto crítico, se generan fisuras dimensionales espontáneas que conectan temporalmente los mundos. Aunque peligrosos, estos portales naturales han permitido viajes interdimensionales accidentales.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gateway Links -->
+                    <div class="card border-left-cyan mt-4">
+                        <h3>Acceso a Otras Dimensiones de la Red</h3>
+                        <p class="text-sm">Utiliza los enlaces a continuación para simular un salto dimensional a otros servidores del ciberespacio. Cada salto carga un sistema operativo y un diseño visual adaptado al host correspondiente.</p>
+                    </div>
+
+                    <div class="grid-layout cols-3 mt-4">
+                        <a href="index.html" class="shortcut-box" style="border-color: rgba(0, 240, 255, 0.3);">
+                            <i class="fa-solid fa-server text-cyan" style="color:#00f0ff;"></i>
+                            <h4 style="color:#00f0ff;">Servidor Yggdrasill</h4>
+                            <p class="text-xs">Mundo Digital Clásico (Cyan Terminal)</p>
+                        </a>
+                        <a href="witchchelny.html" class="shortcut-box" style="border-color: rgba(176, 38, 255, 0.3);">
+                            <i class="fa-solid fa-wand-magic-sparkles text-cyan" style="color:#b026ff;"></i>
+                            <h4 style="color:#b026ff;">Servidor Witchchelny</h4>
+                            <p class="text-xs">Mundo Digital Mágico (Purple Runes)</p>
+                        </a>
+                        <a href="extinction.html" class="shortcut-box" style="border-color: rgba(255, 56, 96, 0.3);">
+                            <i class="fa-solid fa-radiation text-red" style="color:#ff3860;"></i>
+                            <h4 style="color:#ff3860;">Registro de la Extinción</h4>
+                            <p class="text-xs">Archivo del Proyecto Arca (Red Warning)</p>
+                        </a>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <!-- Fans Footer Disclaimer -->
+        <footer style="padding: 20px; border-top: 1px solid var(--border-cyan); text-align: center; font-size: 0.75rem; color: var(--text-muted); background-color: rgba(10, 8, 5, 0.95); z-index: 5;">
+            <p><strong>Digital Terminal</strong> es un proyecto web recreativo creado por y para fans de Digimon. No estamos afiliados con Bandai, Toei Animation ni sus creadores asociados. Todos los nombres, marcas registradas e imágenes de personajes mostrados pertenecen a sus respectivos dueños legales y se utilizan aquí con fines de divulgación y entretenimiento.</p>
+        </footer>
+
+    </div>
+
+    <!-- Main Logic Script -->
+
+    <!-- Iliad Gate Overlay Styles -->
+    <style>
+        #iliad-gate-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: radial-gradient(circle at center, #1a0e00 0%, #080400 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: opacity 1.2s ease-in-out, visibility 1.2s;
+        }
+
+        #iliad-canvas {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .iliad-ring-container {
+            position: relative;
+            width: 450px; height: 450px;
+            perspective: 1000px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            transform: rotateX(40deg);
+        }
+
+        .iliad-ring {
+            position: absolute;
+            border-radius: 50%;
+            transition: all 0.8s cubic-bezier(0.6, 0, 0.2, 1);
+        }
+
+        .outer-iliad {
+            width: 450px; height: 450px;
+            border: 4px double rgba(255, 183, 0, 0.35);
+            box-shadow: 0 0 20px rgba(255, 183, 0, 0.15), inset 0 0 20px rgba(255, 183, 0, 0.1);
+            animation: iliad-rotate-cw 25s linear infinite;
+        }
+
+        .middle-iliad {
+            width: 320px; height: 320px;
+            border: 3px dashed rgba(255, 140, 0, 0.4);
+            box-shadow: 0 0 25px rgba(255, 140, 0, 0.1), inset 0 0 15px rgba(255, 140, 0, 0.05);
+            animation: iliad-rotate-ccw 15s linear infinite;
+        }
+
+        .inner-iliad {
+            width: 200px; height: 200px;
+            border: 4px dotted rgba(255, 183, 0, 0.5);
+            box-shadow: 0 0 20px rgba(255, 183, 0, 0.15);
+            animation: iliad-rotate-cw 8s linear infinite;
+        }
+
+        .iliad-core {
+            width: 90px; height: 90px;
+            background: radial-gradient(circle, rgba(255, 183, 0, 0.25) 0%, rgba(10, 6, 0, 0.8) 80%);
+            border: 2px solid #ffb700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: iliad-pulse-core 2.5s infinite ease-in-out;
+        }
+
+        .iliad-core-icon {
+            font-size: 2rem;
+            color: #ffb700;
+            filter: drop-shadow(0 0 8px rgba(255, 183, 0, 0.6));
+        }
+
+        @keyframes iliad-rotate-cw {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes iliad-rotate-ccw {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @keyframes iliad-pulse-core {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(255, 183, 0, 0.5); }
+            50% { transform: scale(1.12); box-shadow: 0 0 40px rgba(255, 183, 0, 0.8); }
+        }
+
+        .iliad-terminal {
+            width: 550px;
+            max-width: 90%;
+            height: 200px;
+            background-color: #080500;
+            border: 1px solid rgba(255, 183, 0, 0.25);
+            border-radius: 6px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 25px rgba(255, 183, 0, 0.1);
+            z-index: 2;
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            font-family: var(--font-mono);
+        }
+
+        .iliad-terminal-header {
+            background: rgba(15, 10, 0, 0.9);
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(255, 183, 0, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .iliad-terminal-title {
+            margin-left: 8px;
+            font-size: 0.75rem;
+            color: #b8860b;
+            letter-spacing: 0.5px;
+        }
+
+        .iliad-terminal-body {
+            padding: 12px;
+            flex: 1;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            color: #ffb700;
+            text-shadow: 0 0 4px rgba(255, 183, 0, 0.25);
+        }
+
+        #iliad-entry-btn {
+            position: relative;
+            margin-top: 25px;
+            padding: 14px 40px;
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 1rem;
+            color: #f0d5b0;
+            background: linear-gradient(135deg, #5c3a0a 0%, #8a5c00 50%, #5c3a0a 100%);
+            border: 1.5px solid #ffb700;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 2;
+            box-shadow: 0 0 18px rgba(255, 183, 0, 0.3);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: scale(0.95);
+            opacity: 0.6;
+            letter-spacing: 1px;
+        }
+
+        #iliad-entry-btn.disabled {
+            background: #1a1000;
+            color: #5a4a2a;
+            border-color: #3a2a0a;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        #iliad-entry-btn:not(.disabled):hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(255, 183, 0, 0.6);
+            background: linear-gradient(135deg, #8a5c00 0%, #cc8800 50%, #8a5c00 100%);
+        }
+
+        #iliad-entry-btn:not(.disabled):active {
+            transform: scale(0.98);
+        }
+    </style>
+
+    <!-- Iliad Gate Overlay Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const canvas = document.getElementById('iliad-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            let animationId;
+            let speedMultiplier = 1.0;
+            let particles = [];
+            const maxParticles = 100;
+
+            const iliadColors = ['#ffb700', '#ff8c00', '#daa520', '#ffd700', '#cc8800', '#f0d5b0'];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            for (let i = 0; i < maxParticles; i++) {
+                particles.push({
+                    x: (Math.random() - 0.5) * 2.0,
+                    y: (Math.random() - 0.5) * 2.0,
+                    z: Math.random() * 2.0 + 0.1,
+                    color: iliadColors[Math.floor(Math.random() * iliadColors.length)],
+                    size: Math.random() * 2.5 + 0.8
+                });
+            }
+
+            function animateIliadTunnel() {
+                ctx.fillStyle = 'rgba(8, 5, 0, 0.18)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.z -= 0.007 * speedMultiplier;
+
+                    if (p.z <= 0) {
+                        p.z = 2.0;
+                        p.x = (Math.random() - 0.5) * 2.0;
+                        p.y = (Math.random() - 0.5) * 2.0;
+                    }
+
+                    const k = 400 / p.z;
+                    const px = p.x * k + centerX;
+                    const py = p.y * k + centerY;
+
+                    const trailK = 400 / (p.z + 0.04 * speedMultiplier);
+                    const prevPx = p.x * trailK + centerX;
+                    const prevPy = p.y * trailK + centerY;
+
+                    if (px >= 0 && px <= canvas.width && py >= 0 && py <= canvas.height) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = p.color;
+                        ctx.lineWidth = p.size * (2.0 - p.z) * 0.7;
+                        ctx.moveTo(prevPx, prevPy);
+                        ctx.lineTo(px, py);
+                        ctx.stroke();
+                    }
+                }
+
+                animationId = requestAnimationFrame(animateIliadTunnel);
+            }
+            animateIliadTunnel();
+
+            // --- BOOT TERMINAL ---
+            const bootLog = document.getElementById('iliad-boot-log');
+            const entryBtn = document.getElementById('iliad-entry-btn');
+
+            const logs = [
+                { text: "> INICIANDO CONEXIÓN CON EL SERVIDOR ILÍADA...", delay: 400 },
+                { text: "> AUTENTICANDO CON HOMEROS HOST... COMPLETO.", delay: 800 },
+                { text: "> CARGANDO PROTOCOLOS DEL PANTEÓN OLÍMPICO... [OK]", delay: 1300 },
+                { text: "> VERIFICANDO LIBRE ALBEDRÍO DEL SISTEMA... CONFIRMADO", delay: 1700 },
+                { text: "> ESTABLECIENDO PUENTE DIMENSIONAL CON ILÍADA...", delay: 2100 },
+                { text: "> SINCRONIZANDO FRECUENCIA DEL SERVIDOR DORADO...", delay: 2500 },
+                { text: "> [HOMEROS]: NO HAY LEYES IMPUESTAS. EVOLUCIÓN LIBRE.", delay: 2900 },
+                { text: "> ESTABILIZANDO ENLACE CON EL OLYMPUS TERMINAL... 100%", delay: 3300 },
+                { text: "> SISTEMA LISTO PARA ACCESO AL MUNDO ILÍADA.", delay: 3600 },
+                { text: "> PRESIONE EL BOTÓN PARA INGRESAR AL SERVIDOR DE HOMEROS...", delay: 4000, color: 'text-yellow' }
+            ];
+
+            logs.forEach((log) => {
+                setTimeout(() => {
+                    const p = document.createElement('p');
+                    p.className = `log-line ${log.color || ''}`;
+                    p.innerHTML = log.text;
+                    bootLog.appendChild(p);
+                    bootLog.scrollTop = bootLog.scrollHeight;
+
+                    if (log.delay === 4000) {
+                        entryBtn.classList.remove('disabled');
+                        entryBtn.disabled = false;
+                    }
+                }, log.delay);
+            });
+
+            // --- TRANSITION ---
+            entryBtn.addEventListener('click', () => {
+                speedMultiplier = 15.0;
+                entryBtn.innerHTML = '<span class="btn-text"><i class="fa-solid fa-spinner fa-spin"></i> ACCEDIENDO A ILÍADA...</span>';
+                entryBtn.classList.add('disabled');
+                entryBtn.disabled = true;
+
+                const rings = document.querySelectorAll('.iliad-ring');
+                rings.forEach(ring => {
+                    ring.style.transform = 'scale(5) rotate(180deg)';
+                    ring.style.opacity = '0';
+                });
+
+                const p = document.createElement('p');
+                p.className = 'log-line text-red';
+                p.innerHTML = '> PUERTA DORADA ABIERTA — BIENVENIDO AL SERVIDOR ILÍADA';
+                bootLog.appendChild(p);
+                bootLog.scrollTop = bootLog.scrollHeight;
+
+                setTimeout(() => {
+                    const overlay = document.getElementById('iliad-gate-overlay');
+                    const appContainer = document.getElementById('app-container');
+
+                    overlay.style.background = '#2a1a00';
+                    overlay.style.opacity = '0';
+
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        appContainer.classList.remove('hidden');
+                        cancelAnimationFrame(animationId);
+                    }, 800);
+
+                }, 1500);
+            });
+
+        });
+    </script>
+
+    <script src="app.js"></script>
+</body>
+</html>

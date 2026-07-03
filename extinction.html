@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archivo Clasificado - La Gran Extinción (Proyecto Arca)</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;600;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Shared stylesheet & custom extinction styles -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Extinction page overrides for warning/red aesthetic */
+        :root {
+            --bg-primary: #0f0707;
+            --bg-secondary: #1a0f0f;
+            --bg-glass: rgba(26, 15, 15, 0.6);
+            --bg-glass-hover: rgba(36, 20, 20, 0.8);
+            --accent-cyan: #ff3860;
+            --accent-cyan-rgb: 255, 56, 96;
+            --border-cyan: rgba(255, 56, 96, 0.15);
+            --border-cyan-glow: rgba(255, 56, 96, 0.4);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+        }
+
+        .warning-banner {
+            background: linear-gradient(90deg, rgba(255, 56, 96, 0.25) 0%, transparent 100%);
+            border-left: 4px solid var(--accent-cyan);
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 24px;
+            box-shadow: 0 0 15px rgba(255, 56, 96, 0.1);
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 0.85rem;
+            color: #ffffff;
+            border: 1px solid var(--accent-cyan);
+            background: rgba(255, 56, 96, 0.05);
+            padding: 10px 18px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        .back-btn:hover {
+            background: var(--accent-cyan);
+            color: #ffffff;
+            box-shadow: 0 0 20px rgba(255, 56, 96, 0.4);
+            transform: translateX(-3px);
+        }
+
+        .extinction-grid {
+            margin-top: 30px;
+        }
+
+        .log-terminal-red {
+            background-color: #080303;
+            border: 1px solid var(--border-cyan);
+            font-family: var(--font-mono);
+            color: var(--accent-cyan);
+            padding: 16px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .log-terminal-red h4 {
+            font-family: var(--font-heading);
+            font-size: 0.8rem;
+            border-bottom: 1px solid rgba(255, 56, 96, 0.2);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .red-grid-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: 40px 40px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 56, 96, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 56, 96, 0.03) 1px, transparent 1px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .ancient-tag {
+            background-color: rgba(255, 56, 96, 0.15) !important;
+            color: #ff3860 !important;
+            border: 1px solid #ff3860 !important;
+        }
+
+        /* ============================================================
+           RUINS GATE INTRO OVERLAY
+           ============================================================ */
+        #ruins-gate-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, #1f0a08 0%, #080202 100%);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            transition: opacity 1.2s ease-in-out, visibility 1.2s;
+        }
+
+        #ruins-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Crumbling Stone Rings */
+        .ruins-ring-container {
+            position: relative;
+            width: 450px;
+            height: 450px;
+            perspective: 1000px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+            transform: rotateX(40deg);
+        }
+
+        .ruins-ring {
+            position: absolute;
+            border-radius: 50%;
+            transition: all 0.8s cubic-bezier(0.6, 0, 0.2, 1);
+        }
+
+        .outer-ruin-ring {
+            width: 450px;
+            height: 450px;
+            border: 4px double rgba(180, 60, 40, 0.35);
+            box-shadow: 0 0 20px rgba(180, 60, 40, 0.15), inset 0 0 20px rgba(180, 60, 40, 0.1);
+            animation: ruins-rotate-cw 25s linear infinite;
+        }
+
+        .middle-ruin-ring {
+            width: 320px;
+            height: 320px;
+            border: 3px dashed rgba(200, 140, 60, 0.4);
+            box-shadow: 0 0 25px rgba(200, 140, 60, 0.1), inset 0 0 15px rgba(200, 140, 60, 0.05);
+            animation: ruins-rotate-ccw 15s linear infinite;
+        }
+
+        .inner-ruin-ring {
+            width: 200px;
+            height: 200px;
+            border: 4px dotted rgba(180, 60, 40, 0.5);
+            box-shadow: 0 0 20px rgba(180, 60, 40, 0.15);
+            animation: ruins-rotate-cw 8s linear infinite;
+        }
+
+        .core-ruin-ring {
+            width: 90px;
+            height: 90px;
+            background: radial-gradient(circle, rgba(200, 80, 40, 0.25) 0%, rgba(10, 4, 4, 0.8) 80%);
+            border: 2px solid #b8432f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: ruins-pulse-core 2.5s infinite ease-in-out;
+        }
+
+        .core-ruin-icon {
+            font-size: 2rem;
+            color: #c96b2e;
+            filter: drop-shadow(0 0 8px rgba(200, 100, 40, 0.6));
+        }
+
+        @keyframes ruins-rotate-cw {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes ruins-rotate-ccw {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @keyframes ruins-pulse-core {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 15px rgba(200, 80, 40, 0.5); }
+            50% { transform: scale(1.12); box-shadow: 0 0 40px rgba(200, 80, 40, 0.8); }
+        }
+
+        /* Ruins Boot Terminal */
+        .ruins-terminal {
+            width: 550px;
+            max-width: 90%;
+            height: 200px;
+            background-color: #080303;
+            border: 1px solid rgba(180, 60, 40, 0.25);
+            border-radius: 6px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 25px rgba(180, 60, 40, 0.1);
+            z-index: 2;
+            margin-top: 30px;
+            display: flex;
+            flex-direction: column;
+            font-family: var(--font-mono);
+        }
+
+        .ruins-terminal-header {
+            background: rgba(15, 8, 8, 0.9);
+            padding: 8px 12px;
+            border-bottom: 1px solid rgba(180, 60, 40, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .ruins-terminal-title {
+            margin-left: 8px;
+            font-size: 0.75rem;
+            color: #8c6b5c;
+            letter-spacing: 0.5px;
+        }
+
+        .ruins-terminal-body {
+            padding: 12px;
+            flex: 1;
+            overflow-y: auto;
+            font-size: 0.85rem;
+            color: #d4893b;
+            text-shadow: 0 0 4px rgba(200, 100, 40, 0.25);
+        }
+
+        /* Ruins Entry Button */
+        #ruins-entry-btn {
+            position: relative;
+            margin-top: 25px;
+            padding: 14px 40px;
+            font-family: var(--font-heading);
+            font-weight: 800;
+            font-size: 1rem;
+            color: #f0d5b0;
+            background: linear-gradient(135deg, #5c2816 0%, #8a3a20 50%, #5c2816 100%);
+            border: 1.5px solid #b8432f;
+            border-radius: 4px;
+            cursor: pointer;
+            z-index: 2;
+            box-shadow: 0 0 18px rgba(180, 60, 40, 0.3);
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: scale(0.95);
+            opacity: 0.6;
+            letter-spacing: 1px;
+        }
+
+        #ruins-entry-btn.disabled {
+            background: #1a1010;
+            color: #5a4a3a;
+            border-color: #3a2a1a;
+            box-shadow: none;
+            cursor: not-allowed;
+            opacity: 0.4;
+        }
+
+        #ruins-entry-btn:not(.disabled):hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 35px rgba(180, 60, 40, 0.6);
+            background: linear-gradient(135deg, #8a3a20 0%, #b8432f 50%, #8a3a20 100%);
+        }
+
+        #ruins-entry-btn:not(.disabled):active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== RUINS GATE INTRO OVERLAY ==================== -->
+    <div id="ruins-gate-overlay">
+        <canvas id="ruins-canvas"></canvas>
+
+        <!-- Crumbling Stone Rings -->
+        <div class="ruins-ring-container">
+            <div class="ruins-ring outer-ruin-ring"></div>
+            <div class="ruins-ring middle-ruin-ring"></div>
+            <div class="ruins-ring inner-ruin-ring"></div>
+            <div class="ruins-ring core-ruin-ring">
+                <i class="fa-solid fa-skull core-ruin-icon"></i>
+            </div>
+        </div>
+
+        <!-- Rune Terminal Boot Text -->
+        <div class="ruins-terminal">
+            <div class="ruins-terminal-header">
+                <span class="terminal-dot red"></span>
+                <span class="terminal-dot yellow"></span>
+                <span class="terminal-dot green"></span>
+                <span class="ruins-terminal-title">PROYECTO_ARCA_TERMINAL.EXE</span>
+            </div>
+            <div class="ruins-terminal-body" id="ruins-boot-log">
+                <p class="log-line">> INICIANDO EXCAVACIÓN DE DATOS ANCESTRALES...</p>
+                <p class="log-line">> BUSCANDO FRAGMENTOS DE CÓDIGO PRE-EXTINCIÓN... <span class="text-cyan">PROCESANDO</span></p>
+            </div>
+        </div>
+
+        <!-- Ancient Rune Activation Button -->
+        <button id="ruins-entry-btn" class="disabled" disabled>
+            <span class="ruins-btn-glow"></span>
+            <span class="btn-text"><i class="fa-solid fa-landmark"></i> DESCIFRAR GLIFOS ANTIGUOS</span>
+        </button>
+    </div>
+
+    <!-- ==================== MAIN CONTENT (RUINS) ==================== -->
+    <div id="ruins-content" class="hidden">
+
+    <div class="red-grid-bg"></div>
+    <div class="scanline"></div>
+
+    <div class="content-viewport" style="max-width: 1200px; margin: 0 auto; padding: 40px 20px;">
+        
+        <!-- Navigation Back Button -->
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="index.html" class="back-btn">
+                <i class="fa-solid fa-arrow-left-long"></i> TERMINAL DATS
+            </a>
+        </div>
+
+        <!-- Classifed Header -->
+        <div class="section-title-wrapper" style="border-left-color: #ff3860;">
+            <span class="section-meta" style="color: #ff3860;">RESTRICTED AREA // PROJECT ARK ARCHIVE</span>
+            <h2 style="font-size: 2.2rem;">LA GRAN EXTINCIÓN: PROYECTO ARCA</h2>
+        </div>
+
+        <div class="warning-banner mt-3">
+            <h3 class="text-cyan"><i class="fa-solid fa-triangle-exclamation"></i> ADVERTENCIA DE SEGURIDAD DE RED</h3>
+            <p style="color: #e5c5cb;" class="text-sm mt-2">Estás accediendo a los registros desclasificados del colapso del Mundo Digital Antiguo. La información contenida en este servidor detalla la ejecución del borrado masivo ordenado por la supercomputadora Yggdrasill.</p>
+        </div>
+
+        <!-- The Story of the Great Extinction -->
+        <div class="grid-layout cols-2">
+            <div class="card glass-card">
+                <h3>El Colapso del Servidor Antiguo</h3>
+                <p class="text-sm text-secondary mt-2">A medida que el Mundo Digital evolucionaba, el número de Digimon creció de forma exponencial. Además, la complejidad de sus datos aumentaba con cada ciclo evolutivo. En el año 2003, el servidor central alcanzó el **100% de su capacidad de almacenamiento**.</p>
+                <p class="text-sm text-secondary mt-2">Esto provocó una ralentización del sistema y amenazó con colapsar toda la red informática global, lo que habría destruido tanto el Mundo Real como el Digital. Ante este peligro latente de colapso térmico, Yggdrasill activó el plan de purga definitiva: **El Proyecto Arca (Project Ark)**.</p>
+            </div>
+
+            <div class="card glass-card">
+                <h3>La Purga y el Nacimiento del Anticuerpo X</h3>
+                <p class="text-sm text-secondary mt-2">El Proyecto Arca consistió en la erradicación del **98% de la población Digimon** del servidor antiguo mediante programas automáticos de formateo y borrado de código. El 2% restante fue seleccionado para ser trasladado a un nuevo servidor dividido en tres capas cronológicas (*Urd*, *Versandi* y *Skuld*).</p>
+                <p class="text-sm text-secondary mt-2">Sin embargo, la vida digital demostró su resiliencia. En medio del proceso de exterminio, algunos Digimon mutaron para sobrevivir. Al incorporar los datos de borrado a su propio núcleo, desarrollaron una barrera protectora conocida como el **Anticuerpo X (X-Antibody)**, que no solo los hizo inmunes a la purga de Yggdrasill, sino que desató un potencial evolutivo superior.</p>
+            </div>
+        </div>
+
+        <!-- Console logs of Project Ark -->
+        <div class="log-terminal-red mt-4">
+            <h4><i class="fa-solid fa-terminal"></i> REGISTROS DE CONSOLA DE PURGA // SISTEMA OPERATIVO YGGDRASILL</h4>
+            <p class="text-xs">> HOST_CAPACITY: 102.4% OVERFLOW DETECTED</p>
+            <p class="text-xs">> INITIATING PROJECT_ARK.SH... ACCESS GRANTED</p>
+            <p class="text-xs">> EXECUTION: DELETING UNSTABLE CODES (ANCIENT SPECIES)...</p>
+            <p class="text-xs">> ALERT: SURVIVOR SIGNATURE DETECTED... CODE MUTATION IN CORE: "X-ANTIBODY"</p>
+            <p class="text-xs">> ERROR: CANNOT PURGE MUTATED UNITS. ESTABLISHING NEW SERVER LAYERS...</p>
+        </div>
+
+        <div class="section-divider"><span>DIGIMON ANTES DE LA EXTINCIÓN (MUNDO ANTIGUO)</span></div>
+
+        <div class="card border-left-cyan" style="border-left-color: #ff3860;">
+            <h3>La Era del Código Salvaje</h3>
+            <p class="text-sm">Antes de la gran extinción, los Digimon poseían una estructura de código más primitiva pero inmensamente más pesada y densa. Se les conocía como **Digimon del Tipo Antiguo (Ancient Types)**. Su capacidad de datos era masiva y su poder destructivo era salvaje, ya que no tenían los limitadores lógicos que Yggdrasill impuso en las generaciones modernas del nuevo servidor. Esta inmensidad de datos fue, irónicamente, el detonante principal de su erradicación.</p>
+        </div>
+
+        <!-- Pre-Extinction Digimon List -->
+        <div class="grid-layout cols-2 extinction-grid">
+            
+            <!-- Card: AncientGreymon -->
+            <div class="card hover-glow">
+                <div class="digimon-img-container">
+                    <img src="https://static.wikia.nocookie.net/digimon/images/4/43/AncientGreymon_b.jpg" alt="AncientGreymon" class="digimon-img-placeholder">
+                </div>
+                <div class="card-header mt-2">
+                    <h3>AncientGreymon</h3>
+                    <span class="status-pill warning ancient-tag" style="margin-top:0; margin-left:auto;">Ancient Mega</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-sm"><strong>Atributo:</strong> Vacuna<br><strong>Tipo:</strong> Dragón Antiguo<br><strong>Peculiaridad de Datos:</strong> Código de fuego puro de gran volumen.</p>
+                    <p class="text-xs mt-2 text-secondary">El primer Greymon que existió en la época mítica del Mundo Digital. Poseía un tamaño de datos gigantesco y una resistencia al fuego absoluto. Se sacrificó junto con los otros 10 Guerreros Legendarios para sellar a Lucemon antes del desborde del servidor.</p>
+                </div>
+            </div>
+
+            <!-- Card: AncientGarurumon -->
+            <div class="card hover-glow">
+                <div class="digimon-img-container">
+                    <img src="https://static.wikia.nocookie.net/digimon/images/5/56/AncientGarurumon_b.jpg" alt="AncientGarurumon" class="digimon-img-placeholder">
+                </div>
+                <div class="card-header mt-2">
+                    <h3>AncientGarurumon</h3>
+                    <span class="status-pill warning ancient-tag" style="margin-top:0; margin-left:auto;">Ancient Mega</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-sm"><strong>Atributo:</strong> Datos<br><strong>Tipo:</strong> Bestia Antigua<br><strong>Peculiaridad de Datos:</strong> Código de luz veloz que sobrecargaba la RAM.</p>
+                    <p class="text-xs mt-2 text-secondary">La bestia sagrada plateada original. Controlaba el hielo absoluto y la luz. Su velocidad de procesamiento de datos era tan rápida que causaba anomalías en la frecuencia de refresco del servidor antiguo.</p>
+                </div>
+            </div>
+
+            <!-- Card: Imperialdramon (Ancient Mode) -->
+            <div class="card hover-glow">
+                <div class="digimon-img-container">
+                    <img src="https://static.wikia.nocookie.net/digimon/images/b/ba/Imperialdramon_Dragon_Mode_b.jpg" alt="Imperialdramon Ancient" class="digimon-img-placeholder">
+                </div>
+                <div class="card-header mt-2">
+                    <h3>Imperialdramon (Ancient)</h3>
+                    <span class="status-pill warning ancient-tag" style="margin-top:0; margin-left:auto;">Mega</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-sm"><strong>Atributo:</strong> Vacuna / Dragón Libre<br><strong>Tipo:</strong> Antiguo Dragón Emperador<br><strong>Peculiaridad de Datos:</strong> Superestructura capaz de colapsar clústeres enteros.</p>
+                    <p class="text-xs mt-2 text-secondary">Existió en el Mundo Digital antiguo y dominaba los cielos. Sus archivos eran tan pesados que su sola presencia digital consumía el equivalente a un subsector completo de procesamiento. Su código dio origen a los Imperialdramon modernos.</p>
+                </div>
+            </div>
+
+            <!-- Card: Dorumon -->
+            <div class="card hover-glow">
+                <div class="digimon-img-container">
+                    <img src="https://static.wikia.nocookie.net/digimon/images/5/50/Dorumon_b.jpg" alt="Dorumon" class="digimon-img-placeholder">
+                </div>
+                <div class="card-header mt-2">
+                    <h3>Dorumon</h3>
+                    <span class="status-pill warning ancient-tag" style="margin-top:0; margin-left:auto;">Novato (Prototipo)</span>
+                </div>
+                <div class="card-body">
+                    <p class="text-sm"><strong>Atributo:</strong> Datos / Tipo Antiguo<br><strong>Tipo:</strong> Bestia Prototipo<br><strong>Peculiaridad de Datos:</strong> Interfaz de código experimental en su frente.</p>
+                    <p class="text-xs mt-2 text-secondary">Un Digimon prototipo creado por investigadores antes de la era de Yggdrasill. Debido a la interfaz física en su frente, posee el Anticuerpo X de forma nativa en su núcleo, permitiéndole sobrevivir a la extinción del Proyecto Arca.</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            // --- RUINS CANVAS TUNNEL ANIMATION ---
+            const canvas = document.getElementById('ruins-canvas');
+            const ctx = canvas.getContext('2d');
+
+            let animationId;
+            let speedMultiplier = 1.0;
+            let particles = [];
+            const maxParticles = 100;
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resizeCanvas);
+            resizeCanvas();
+
+            // Ruins-themed particles: dust, ember, stone fragments
+            const ruinColors = ['#b8432f', '#d4893b', '#8a3a20', '#e8a84c', '#5c2816', '#c96b2e'];
+            for (let i = 0; i < maxParticles; i++) {
+                particles.push({
+                    x: (Math.random() - 0.5) * 2.0,
+                    y: (Math.random() - 0.5) * 2.0,
+                    z: Math.random() * 2.0 + 0.1,
+                    color: ruinColors[Math.floor(Math.random() * ruinColors.length)],
+                    size: Math.random() * 2.5 + 0.8
+                });
+            }
+
+            function animateRuinsTunnel() {
+                ctx.fillStyle = 'rgba(10, 4, 4, 0.18)';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.z -= 0.007 * speedMultiplier;
+
+                    if (p.z <= 0) {
+                        p.z = 2.0;
+                        p.x = (Math.random() - 0.5) * 2.0;
+                        p.y = (Math.random() - 0.5) * 2.0;
+                    }
+
+                    const k = 400 / p.z;
+                    const px = p.x * k + centerX;
+                    const py = p.y * k + centerY;
+
+                    const trailK = 400 / (p.z + 0.04 * speedMultiplier);
+                    const prevPx = p.x * trailK + centerX;
+                    const prevPy = p.y * trailK + centerY;
+
+                    if (px >= 0 && px <= canvas.width && py >= 0 && py <= canvas.height) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = p.color;
+                        ctx.lineWidth = p.size * (2.0 - p.z) * 0.7;
+                        ctx.moveTo(prevPx, prevPy);
+                        ctx.lineTo(px, py);
+                        ctx.stroke();
+                    }
+                }
+
+                animationId = requestAnimationFrame(animateRuinsTunnel);
+            }
+            animateRuinsTunnel();
+
+            // --- RUINS BOOT TERMINAL SIMULATION ---
+            const bootLog = document.getElementById('ruins-boot-log');
+            const entryBtn = document.getElementById('ruins-entry-btn');
+
+            const logs = [
+                { text: "> INICIANDO EXCAVACIÓN DE DATOS ANCESTRALES...", delay: 400 },
+                { text: "> ACCEDIENDO AL ARCHIVO PROYECTO ARCA... COMPLETO.", delay: 800 },
+                { text: "> RECUPERANDO CÓDIGO FÓSIL DEL MUNDO ANTIGUO... [OK]", delay: 1300 },
+                { text: "> DETECTANDO FIRMA DE ESPECIES PRE-EXTINCIÓN... ENCONTRADO", delay: 1700 },
+                { text: "> ANALIZANDO REGISTROS DE PURGA DE YGGDRASILL...", delay: 2100 },
+                { text: "> EXTRAYENDO FRAGMENTOS DE DATOS DE LA ERA SALVAJE...", delay: 2500 },
+                { text: "> [ALERTA]: SEÑAL DE ANTICUERPO X DETECTADA EN LOS RESTOS", delay: 2900 },
+                { text: "> ESTABILIZANDO ENLACE CON LAS RUINAS DIGITALES... 100%", delay: 3300 },
+                { text: "> SISTEMA LISTO PARA ACCEDER AL REGISTRO EXTINTO.", delay: 3600 },
+                { text: "> PRESIONE EL BOTÓN PARA DESCIFRAR LOS GLIFOS Y ACCEDER A LAS RUINAS...", delay: 4000, color: 'text-yellow' }
+            ];
+
+            logs.forEach((log) => {
+                setTimeout(() => {
+                    const p = document.createElement('p');
+                    p.className = `log-line ${log.color || ''}`;
+                    p.innerHTML = log.text;
+                    bootLog.appendChild(p);
+                    bootLog.scrollTop = bootLog.scrollHeight;
+
+                    if (log.delay === 4000) {
+                        entryBtn.classList.remove('disabled');
+                        entryBtn.disabled = false;
+                    }
+                }, log.delay);
+            });
+
+            // --- RUINS GATE TRANSITION ---
+            entryBtn.addEventListener('click', () => {
+                speedMultiplier = 15.0;
+                entryBtn.innerHTML = '<span class="btn-text"><i class="fa-solid fa-spinner fa-spin"></i> DESCIFRANDO RUNAS...</span>';
+                entryBtn.classList.add('disabled');
+                entryBtn.disabled = true;
+
+                const rings = document.querySelectorAll('.ruins-ring');
+                rings.forEach(ring => {
+                    ring.style.transform = 'scale(5) rotate(180deg)';
+                    ring.style.opacity = '0';
+                });
+
+                const p = document.createElement('p');
+                p.className = 'log-line text-red';
+                p.innerHTML = '> GLIFOS DESCIFRADOS — ACCEDIENDO A LAS RUINAS DEL MUNDO ANTIGUO...';
+                bootLog.appendChild(p);
+                bootLog.scrollTop = bootLog.scrollHeight;
+
+                setTimeout(() => {
+                    const overlay = document.getElementById('ruins-gate-overlay');
+                    const content = document.getElementById('ruins-content');
+
+                    overlay.style.background = '#2a0a08';
+                    overlay.style.opacity = '0';
+
+                    setTimeout(() => {
+                        overlay.style.display = 'none';
+                        content.classList.remove('hidden');
+                        cancelAnimationFrame(animationId);
+                    }, 800);
+
+                }, 1500);
+            });
+
+        });
+    </script>
+
+</body>
+</html>
